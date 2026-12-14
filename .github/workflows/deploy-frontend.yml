@@ -1,10 +1,8 @@
 name: Deploy Frontend
 
+# Retired: predix.vip now serves the static site in site/ (see deploy-site.yml).
+# Kept for manual runs only, so a frontend change can't overwrite the live site.
 on:
-  push:
-    branches: [main]
-    paths:
-      - 'frontend/**'
   workflow_dispatch:
 
 jobs:
