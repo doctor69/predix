@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Doctor — monsoon garden</title>
-<meta name="description" content="Backend engineer. Java, Spring Boot, Kafka, AWS. A small garden of work, projects and games.">
+<title>Saket Sharma — senior full stack engineer</title>
+<meta name="description" content="Saket Sharma, senior full stack software engineer. Eight years building payment systems at Mastercard, Visa and State Street in Java, Spring Boot, React and AWS.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,600;1,6..96,400;1,6..96,500&family=Karla:wght@400;500;700&display=swap" rel="stylesheet">
@@ -48,7 +48,7 @@ body.dusk .sun{background:radial-gradient(circle at 35% 35%,#FFFFFF,#ECEAF7 60%,
 .name{font-family:var(--display);font-style:italic;font-weight:400;font-size:clamp(5rem,17vw,13.5rem);line-height:.86;margin:0;letter-spacing:-.035em;
   color:var(--ink);user-select:none;cursor:default}
 body.dusk .name,body.dusk .tagline{color:#FFF7F4}
-.name .swash{display:inline-block;color:var(--rhodo);font-style:normal;transform:translateY(-.08em)}
+.name .swash{display:inline-block;color:var(--rhodo);font-style:normal;font-size:.42em;vertical-align:top;margin-left:.06em;transform:translateY(.25em)}
 .tagline{font-size:clamp(1.05rem,2vw,1.3rem);max-width:34ch;margin:1.4rem 0 2rem;color:var(--ink);transition:color 1.6s}
 .btns{display:flex;gap:14px;flex-wrap:wrap}
 .btn{font:700 1rem var(--body);padding:.85em 1.5em;border-radius:999px;border:2px solid var(--ink);background:var(--ink);color:var(--paper);text-decoration:none;cursor:pointer;transition:transform .2s, background .2s}
@@ -66,12 +66,35 @@ body.dusk .name,body.dusk .tagline{color:#FFF7F4}
 
 /* ---------- WORK ---------- */
 .work{background:linear-gradient(180deg,var(--paper),#EEF5FA)}
-.companies{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border-top:1px solid var(--line)}
-.co{padding:32px 28px 36px 0;border-bottom:1px solid var(--line)}
-.co + .co{padding-left:28px;border-left:1px solid var(--line)}
-.co h3{font-family:var(--display);font-weight:600;font-size:1.9rem;margin:0 0 .2em}
-.co .role{color:var(--pond-deep);font-weight:700;margin:0 0 .8em}
-.co p{margin:0;color:var(--ink-soft);font-size:1rem}
+.stats{display:flex;flex-wrap:wrap;gap:12px 48px;margin:0 0 56px;padding:22px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.stats div{display:flex;align-items:baseline;gap:10px}
+.stats dt{font-family:var(--display);font-style:italic;font-size:2.1rem;color:var(--pond-deep);line-height:1}
+.stats dd{margin:0;color:var(--ink-soft);font-size:.98rem}
+.timeline{list-style:none;margin:0;padding:0 0 0 2px;border-left:2px solid #D7E3EC}
+.job{position:relative;padding:0 0 56px 40px;max-width:820px}
+.job:last-child{padding-bottom:8px}
+.job::before{content:"";position:absolute;left:-10px;top:12px;width:18px;height:18px;border-radius:50% 0 50% 0;background:var(--rhodo);box-shadow:0 0 0 6px #F3F8FB;transform:rotate(45deg)}
+.job:nth-child(2)::before{background:var(--pond)}
+.job:nth-child(3)::before{background:#7B6BB0}
+.job .top{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:2px 20px}
+.job h3{font-family:var(--display);font-weight:600;font-size:clamp(1.7rem,3vw,2.2rem);margin:0;line-height:1.15}
+.job .when{color:var(--ink-soft);font-size:.98rem;white-space:nowrap}
+.job .role{margin:.2em 0 .6em;color:var(--pond-deep);font-weight:700}
+.job .gist{margin:0 0 .8em;color:var(--ink)}
+.job ul{margin:0;padding-left:1.1em;color:var(--ink-soft);font-size:1rem}
+.job li{margin:.35em 0}
+.job details{margin-top:.4em}
+.job summary{cursor:pointer;color:var(--pond-deep);font-weight:700;font-size:.95rem;list-style:none;margin-top:.6em}
+.job summary::-webkit-details-marker{display:none}
+.job details[open] summary{margin-bottom:.2em}
+.toolshed{margin-top:40px}
+.toolshed summary{cursor:pointer;font-family:var(--display);font-style:italic;font-size:1.5rem;color:var(--ink)}
+.toolshed .groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:24px 36px;margin-top:20px}
+.toolshed h4{margin:0 0 6px;font-size:1rem;color:var(--pond-deep)}
+.toolshed p{margin:0;color:var(--ink-soft);font-size:.96rem;line-height:1.55}
+.creds{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin:0 0 44px}
+.creds h4{margin:0 0 4px;font-family:var(--display);font-style:italic;font-weight:400;font-size:1.35rem}
+.creds p{margin:0;color:var(--ink-soft);font-size:1rem}
 
 /* ---------- SKILLS GARDEN ---------- */
 .garden-wrap{position:relative;background:linear-gradient(180deg,#EEF5FA 0%,#F6EEF1 100%)}
@@ -90,9 +113,12 @@ body.dusk .name,body.dusk .tagline{color:#FFF7F4}
 .proj{position:relative;padding:28px;border-radius:28px 6px 28px 6px;background:#fff;border:1px solid var(--line);overflow:hidden}
 .proj:nth-child(1){grid-column:span 4;background:linear-gradient(135deg,#FCE8EC,#fff 70%)}
 .proj:nth-child(2){grid-column:span 2;background:linear-gradient(160deg,#E2F0F7,#fff)}
-.proj:nth-child(3){grid-column:span 2}
-.proj:nth-child(4){grid-column:span 2;background:linear-gradient(160deg,#E7F2E6,#fff)}
-.proj:nth-child(5){grid-column:span 2}
+.proj:nth-child(3){grid-column:span 3}
+.proj:nth-child(4){grid-column:span 3;background:linear-gradient(160deg,#E7F2E6,#fff)}
+.proj:nth-child(5){grid-column:span 3;background:linear-gradient(160deg,#EFEAF7,#fff)}
+.proj:nth-child(6){grid-column:span 3}
+.proj ul{margin:0 0 1em;padding-left:1.1em;color:var(--ink-soft);font-size:.97rem}
+.proj .sub{margin:-.1em 0 .7em;color:var(--pond-deep);font-weight:700;font-size:.95rem}
 .proj h3{font-family:var(--display);font-size:1.6rem;font-weight:600;margin:0 0 .3em;line-height:1.1}
 .proj:nth-child(1) h3{font-size:2.4rem}
 .proj p{margin:0 0 1em;color:var(--ink-soft);font-size:1rem;max-width:52ch}
@@ -153,8 +179,8 @@ footer button{background:none;border:0;color:#fff;font:inherit;text-decoration:u
 @media (max-width:820px){
   section{padding:80px 0}
   .about,.game-grid{grid-template-columns:1fr;gap:32px}
-  .companies{grid-template-columns:1fr}
-  .co + .co{padding-left:0;border-left:0}
+  .creds{grid-template-columns:1fr}
+  .job{padding-left:28px}
   .projects{grid-template-columns:1fr}
   .proj:nth-child(n){grid-column:auto}
   .sun{width:76px;height:76px;top:7%;right:8%}
@@ -172,8 +198,8 @@ footer button{background:none;border:0;color:#fff;font:inherit;text-decoration:u
   <canvas id="sky" aria-label="Rain falling on a lotus pond. Tap the water to bloom a lotus."></canvas>
   <button class="sun" id="sun" aria-label="The sun"></button>
   <div class="hero-copy">
-    <h1 class="name" id="name" title="">Doct<span class="swash">✿</span>r</h1>
-    <p class="tagline" id="tagline">Backend engineer. Payments by day for Mastercard, Visa and State Street; games, ports and odd little experiments by night.</p>
+    <h1 class="name" id="name">Saket<span class="swash">✿</span></h1>
+    <p class="tagline" id="tagline">Saket Sharma, senior full stack engineer. Eight years building payment systems for Mastercard, Visa and State Street.</p>
     <div class="btns">
       <a class="btn" href="#work">See my work</a>
       <a class="btn ghost" href="#games">Play in the garden</a>
@@ -191,9 +217,9 @@ footer button{background:none;border:0;color:#fff;font:inherit;text-decoration:u
 <section id="about">
   <div class="wrap about">
     <div>
-      <h2>Hello, I'm Doctor.</h2>
-      <p>I build the quiet machinery behind money: REST services, event streams and the systems that keep them observable at 3 a.m. Most of my career has been Java and Spring Boot at payment-scale companies, deployed on Docker, Kubernetes and AWS.</p>
-      <p>Outside of work I write games, port operating systems onto hardware that was never meant for them, and automate anything I have to do twice. My roots are in Nepal; I live among the lakes of Polk County, Florida.</p>
+      <h2>Hello, I'm Saket.</h2>
+      <p>I build the quiet machinery behind money: APIs that settle 2 million payments a day, Kafka streams that never lose an event, and the dashboards that page someone before a customer notices. My home is Java and Spring Boot, with React and TypeScript on the front and Docker, Kubernetes and AWS underneath.</p>
+      <p>I mentor engineers, care a lot about code review, and work directly with product and risk teams. After hours I build AI tools, trading platforms and games, and I'm an FAA-certified drone pilot. My roots are in Nepal, which is where this garden's flowers come from.</p>
     </div>
     <p class="pull">“Jasto desh, ustai bhesh.” As the land, so the dress. I try to build that way too: fit the system to the place it has to live.</p>
   </div>
@@ -202,8 +228,9 @@ footer button{background:none;border:0;color:#fff;font:inherit;text-decoration:u
 <section class="work" id="work">
   <div class="wrap">
     <h2>Where I've built</h2>
-    <p class="lede">Financial infrastructure, where a dropped message is somebody's paycheck.</p>
-    <div class="companies" id="companies"></div>
+    <p class="lede">Payments and financial services, where a dropped message is somebody's paycheck.</p>
+    <dl class="stats" id="stats"></dl>
+    <ol class="timeline" id="timeline"></ol>
   </div>
 </section>
 
@@ -214,6 +241,7 @@ footer button{background:none;border:0;color:#fff;font:inherit;text-decoration:u
     <svg id="garden" viewBox="0 0 1000 380" role="list" aria-label="Skills"></svg>
     <div class="garden-key" id="gardenKey"></div>
     <p id="skillNote" aria-live="polite" style="min-height:3.2em;margin:18px 0 0;max-width:60ch;color:var(--ink)"></p>
+    <details class="toolshed"><summary>The whole toolshed</summary><div class="groups" id="toolshed"></div></details>
   </div>
 </section>
 
@@ -255,7 +283,8 @@ footer button{background:none;border:0;color:#fff;font:inherit;text-decoration:u
 <section class="contact" id="contact">
   <div class="wrap">
     <h2>Let's talk.</h2>
-    <p class="lede">Open to backend, platform and contract work. The fastest way to reach me is GitHub.</p>
+    <div class="creds" id="creds"></div>
+    <p class="lede" id="openTo"></p>
     <div class="links" id="contactLinks"></div>
   </div>
 </section>
@@ -263,7 +292,7 @@ footer button{background:none;border:0;color:#fff;font:inherit;text-decoration:u
 
 <footer>
   <div class="wrap">
-    <span>© <span id="yr"></span> Doctor · predix.vip</span>
+    <span>© <span id="yr"></span> Saket Sharma</span>
     <span>Easter eggs found: <button id="eggBtn"><span id="eggCount">0</span> of 6</button></span>
   </div>
 </footer>
@@ -291,39 +320,106 @@ footer button{background:none;border:0;color:#fff;font:inherit;text-decoration:u
    EDIT YOUR DETAILS HERE
    ===================================================== */
 const PROFILE = {
-  companies: [
-    // TODO: add your real titles, dates and one line on what you built at each
-    { name: "Mastercard",   role: "Software Engineer", blurb: "Java and Spring Boot services on the payments network." },
-    { name: "Visa",         role: "Software Engineer", blurb: "Backend services and REST APIs at card-network scale." },
-    { name: "State Street", role: "Software Engineer", blurb: "Systems for one of the world's largest custodian banks." },
+  stats: [ ["8+","years engineering"], ["2M+","daily transactions"], ["99.95%","production uptime"], ["50+","APIs delivered"] ],
+  jobs: [
+    { co:"Mastercard", where:"St. Louis, MO", role:"Senior Software Developer", when:"Dec 2023 – Present",
+      gist:"Own backend architecture for high-volume payment services on Java 21 and Spring Boot 3.x: API design, event streaming, performance and release engineering.",
+      top:[
+        "Architected RESTful APIs that process 2M+ daily payment transactions with sub-100ms response times and 99.95% uptime.",
+        "Designed a microservices platform behind Spring Cloud Gateway with rate limiting, Resilience4j circuit breakers and OAuth2/JWT, ending cascading failures across 15+ downstream services.",
+        "Led the Java 8 → 21 migration for 15+ applications using records, pattern matching and virtual threads: 30% more throughput, 25% less legacy code.",
+      ],
+      more:[
+        "Built GraphQL APIs with Spring for GraphQL and DataLoader batching, improving mobile client performance 45%.",
+        "Implemented Kafka payment processing at 500K+ events/hour with exactly-once semantics, idempotent consumers and dead-letter recovery.",
+        "Engineered a Redis cache-aside layer with tiered TTLs that cut database load 60% and response times from 500ms to 80ms.",
+        "Automated Jenkins pipelines delivering 50+ zero-downtime releases a month, gated by unit, integration, SonarQube and OWASP scans.",
+        "Mentored 4 junior engineers through code review and pair programming.",
+      ]},
+    { co:"Visa", where:"Austin, TX", role:"Java Full Stack Software Developer", when:"Sep 2022 – Nov 2023",
+      gist:"Modernized legacy payment applications into containerized Spring Boot services and hardened authentication for PCI-DSS compliance.",
+      top:[
+        "Led the move of 8 monolithic J2EE applications to Spring Boot microservices, taking deployments from 4 hours to 15 minutes.",
+        "Built an SSO, LDAP, OAuth2 and MFA authentication framework for 50K+ concurrent users, with automated TLS certificate rotation.",
+        "Introduced async processing with @Async, CompletableFuture and durable queues, raising payment workflow throughput 60%.",
+      ],
+      more:[
+        "Delivered 20+ REST APIs with layered validation, standard error contracts and Springdoc-OpenAPI docs adopted as the team reference.",
+        "Owned containerization: Docker images and Kubernetes manifests for 12 microservices with probes and horizontal autoscaling.",
+        "Raised code coverage to 85%+ with JUnit 5, Mockito and contract tests, retiring 40% of technical debt.",
+      ]},
+    { co:"State Street", where:"Quincy, MA", role:"Java Full Stack Software Developer", when:"Nov 2017 – Feb 2022",
+      gist:"Full-stack delivery for institutional financial platforms: Spring APIs, reactive services and a React design system replacing legacy front ends.",
+      top:[
+        "Designed REST APIs on Spring MVC and Spring Boot serving 100K+ daily active users across regions.",
+        "Led the front-end move from Adobe Flex to React 18 and TypeScript, improving page loads 65% and user satisfaction 40%.",
+        "Built reactive services with Spring WebFlux and Project Reactor, tripling concurrent request capacity on the same hardware.",
+      ],
+      more:[
+        "Created a library of 50+ Storybook-documented React components, cutting feature time 30% across four teams.",
+        "Delivered live pricing, trade notifications and alerts over WebSockets and Server-Sent Events.",
+        "Integrated JMS / IBM MQ messaging with request-reply correlation, timeouts and exponential-backoff retries.",
+        "Set up Jenkins CI/CD with blue-green deployments and migrated the codebase from SVN to Git.",
+      ]},
   ],
   skills: [
-    // h = stem height 0-1 (how much you use it), g = group
-    { n:"Java 8–21",   h:1.0,  g:"lang",  note:"My home language, from Java 8 streams to Java 21 virtual threads and records." },
-    { n:"Spring Boot", h:.95,  g:"lang",  note:"Microservices, Spring Security, Spring Data and the auto-configuration that holds it together." },
-    { n:"REST APIs",   h:.9,   g:"lang",  note:"Contract-first API design, versioning and idempotent endpoints for payment flows." },
-    { n:"Kafka",       h:.82,  g:"data",  note:"Event-driven services, consumer groups, retries and dead-letter topics." },
-    { n:"PostgreSQL",  h:.8,   g:"data",  note:"Schema design, query tuning and migrations." },
-    { n:"Redis",       h:.7,   g:"data",  note:"Caching, rate limiting and distributed locks." },
-    { n:"Docker",      h:.85,  g:"cloud", note:"Container builds for every service I ship." },
-    { n:"Kubernetes",  h:.78,  g:"cloud", note:"Deployments, autoscaling and rollouts." },
-    { n:"AWS",         h:.8,   g:"cloud", note:"Compute, storage, queues and IAM for production workloads." },
-    { n:"Datadog",     h:.66,  g:"obs",   note:"Dashboards, APM traces and alerts that fire before customers notice." },
-    { n:"Splunk",      h:.6,   g:"obs",   note:"Log search and incident forensics." },
-    { n:"Python",      h:.62,  g:"lang",  note:"Automation, scrapers and the glue for my side projects." },
+    // the garden: h = stem height 0-1, g = group
+    { n:"Java 8–21",     h:1.0,  g:"lang",  note:"Home language. Led a Java 8 → 21 migration across 15+ apps for a 30% throughput gain." },
+    { n:"Spring Boot",   h:.97,  g:"lang",  note:"Spring Boot 3.x, Spring Cloud, Security, WebFlux and Data JPA in production since 2017." },
+    { n:"Microservices", h:.9,   g:"lang",  note:"Broke 8 J2EE monoliths into services and ran a 15+ service platform behind Spring Cloud Gateway." },
+    { n:"React",         h:.8,   g:"front", note:"React 18 with TypeScript and Redux; built a 50+ component Storybook library at State Street." },
+    { n:"TypeScript",    h:.74,  g:"front", note:"Front ends, Astro sites and Supabase-backed apps like LeadTrade." },
+    { n:"GraphQL",       h:.66,  g:"lang",  note:"Spring for GraphQL with DataLoader batching; 45% faster mobile clients." },
+    { n:"Kafka",         h:.86,  g:"data",  note:"500K+ events an hour with exactly-once semantics and dead-letter recovery." },
+    { n:"Redis",         h:.72,  g:"data",  note:"Cache-aside with tiered TTLs: database load down 60%, responses from 500ms to 80ms." },
+    { n:"PostgreSQL",    h:.76,  g:"data",  note:"Along with Oracle 19c, DB2, MongoDB and DynamoDB." },
+    { n:"AWS",           h:.84,  g:"cloud", note:"EC2, S3, Lambda, ECS and RDS; right-sizing cut infrastructure spend 35%." },
+    { n:"Kubernetes",    h:.8,   g:"cloud", note:"Manifests, probes and autoscaling for 12+ microservices; Docker everywhere." },
+    { n:"Datadog",       h:.62,  g:"cloud", note:"Datadog and Splunk observability helped cut production incidents 40%." },
   ],
-  groups: { lang:["Languages & frameworks","#C8374F"], data:["Data & messaging","#2F7F86"], cloud:["Cloud & containers","#7B6BB0"], obs:["Observability","#E9B44C"] },
+  groups: { lang:["Java & backend","#C8374F"], front:["Front end","#E9B44C"], data:["Data & messaging","#2F7F86"], cloud:["Cloud & operations","#7B6BB0"] },
+  toolshed: [
+    ["Languages","Java 8–21, TypeScript, JavaScript (ES2023), Python, C#, SQL / PL-SQL"],
+    ["Backend & frameworks","Spring Boot 3.x, Spring Cloud, Spring Security, Spring WebFlux, Spring Data JPA, Hibernate, Node.js, .NET Core"],
+    ["Front end","React 18, Next.js 14, Redux Toolkit, Astro, Tailwind CSS, Material-UI, Storybook"],
+    ["APIs & messaging","REST, GraphQL, gRPC, Apache Kafka, RabbitMQ, JMS / IBM MQ, WebSockets, OAuth2 / OIDC / JWT, OpenAPI"],
+    ["Databases","Oracle 19c, PostgreSQL, MongoDB, Redis, IBM DB2, MySQL, DynamoDB"],
+    ["Cloud & DevOps","AWS (EC2, S3, Lambda, ECS, RDS), Docker, Kubernetes, Terraform, Jenkins, GitHub Actions, Cloudflare Pages, Datadog, Splunk"],
+    ["AI","Anthropic Claude API, LLM prompt engineering, retrieval-augmented generation, Supabase, Alpaca Markets API"],
+    ["Testing & quality","JUnit 5, Mockito, Testcontainers, Jest, Selenium, SonarQube, OWASP Dependency-Check"],
+    ["Practices","Agile / Scrum, TDD / BDD, CI/CD, domain-driven design, design patterns, SOLID, code review"],
+  ],
   projects: [
-    { t:"Leela", d:"An Unreal Engine 5 game that recasts a Ram/Krishna avatar as the villain-protagonist, with a hidden multiplayer layer underneath.", tags:["Unreal Engine 5","C++","MetaHuman"], status:"In progress" },
-    { t:"World Cup 2026 simulator", d:"Simulate the whole 48-team tournament, group stage to final.", tags:["React","GitHub Pages"], link:"https://doctor69.github.io/worldcup" },
-    { t:"Job-hunt autopilot", d:"Finds and applies to roles on Greenhouse, Lever, LinkedIn and Indeed while I sleep.", tags:["Python","Playwright","GitHub Actions"] },
-    { t:"iOS on Surface Duo", d:"Porting a UniXNU-based iOS build to the first-generation Microsoft Surface Duo.", tags:["Kernel","ARM64","Hobby"], status:"Rooting" },
-    { t:"Predix", d:"A zero-custody prediction market on Polygon with an AI market maker. Built, then retired. This domain is its afterlife.", tags:["Solidity","Next.js","Cloudflare"], link:"https://github.com/doctor69/predix" },
+    { t:"LeadTrade", sub:"Social mirror-trading platform", link:"https://leadtrade.app",
+      d:"Mirrors top traders' portfolios in real time through the Alpaca Markets brokerage API.",
+      pts:["Global leaderboard with live rankings, win rates and performance attribution.","Supabase row-level security, OAuth2 and zero-trust access from Cloudflare edge workers.","Offline-capable PWA with sub-2s mobile loads using Astro islands."],
+      tags:["Astro","React","TypeScript","Supabase","Alpaca API","Cloudflare"] },
+    { t:"JobHunt.ai", sub:"AI job application assistant",
+      d:"Tailors resumes and cover letters to a job description using the Claude API with structured prompt chaining, then scores keyword fit against ATS requirements.",
+      tags:["Claude API","React","TypeScript","Supabase"] },
+    { t:"Cinecraft", sub:"AI screenwriting tool",
+      d:"Generates scene breakdowns, shot lists and dialogue from cinematic style presets, refines tone and character voice over multiple turns, and exports Final Draft-compatible screenplays.",
+      tags:["Claude API","React","TypeScript"] },
+    { t:"Predix", sub:"AI prediction & analytics platform", link:"https://github.com/doctor69/predix",
+      d:"AI-generated forecasts with confidence scoring, several model APIs behind one adapter for side-by-side comparison, and live updates over Supabase Realtime.",
+      tags:["React","TypeScript","AI/ML APIs","Supabase"] },
+    { t:"Leela", sub:"Video game", status:"In progress",
+      d:"An Unreal Engine 5 game that recasts a Ram/Krishna avatar as the villain-protagonist, with a hidden multiplayer layer underneath.",
+      tags:["Unreal Engine 5","C++","MetaHuman"] },
+    { t:"World Cup 2026 simulator", sub:"Tournament simulator", link:"https://doctor69.github.io/worldcup",
+      d:"Simulate the whole 48-team tournament, group stage to final.",
+      tags:["React","GitHub Pages"] },
   ],
+  creds: [
+    ["Education","Associate Degree in Computer Science, Quincy College, Quincy, MA (2010)"],
+    ["Certification","FAA Certified Remote Pilot, Part 107 (unmanned aircraft systems)"],
+    ["Domains","Payments and card networks, financial services, brokerage and trading systems, enterprise SaaS"],
+  ],
+  openTo: "Open to senior software engineer, senior Java, senior full stack, backend and staff engineer roles.",
   contact: [
+    { label:"Email me", href:"mailto:saket87@live.com" },
     { label:"GitHub", href:"https://github.com/doctor69" },
-    // { label:"Email", href:"mailto:you@example.com" },
-    // { label:"LinkedIn", href:"https://linkedin.com/in/you" },
+    { label:"LeadTrade", href:"https://leadtrade.app" },
   ]
 };
 
@@ -332,8 +428,12 @@ const $ = s => document.querySelector(s);
 document.getElementById('yr').textContent = new Date().getFullYear();
 
 /* ---------- render content ---------- */
-$('#companies').innerHTML = PROFILE.companies.map(c=>`<article class="co"><h3>${c.name}</h3><p class="role">${c.role}</p><p>${c.blurb}</p></article>`).join('');
-$('#projectList').innerHTML = PROFILE.projects.map(p=>`<article class="proj">${p.status?`<span class="status">${p.status}</span>`:''}<h3>${p.t}</h3><p>${p.d}</p><div class="tags">${p.tags.map(t=>`<span>${t}</span>`).join('')}</div>${p.link?`<p style="margin:14px 0 0"><a href="${p.link}" target="_blank" rel="noopener">Visit</a></p>`:''}</article>`).join('');
+$('#stats').innerHTML = PROFILE.stats.map(([n,l])=>`<div><dt>${n}</dt><dd>${l}</dd></div>`).join('');
+$('#timeline').innerHTML = PROFILE.jobs.map(j=>`<li class="job"><div class="top"><h3>${j.co}</h3><span class="when">${j.when} · ${j.where}</span></div><p class="role">${j.role}</p><p class="gist">${j.gist}</p><ul>${j.top.map(x=>`<li>${x}</li>`).join('')}</ul>${j.more.length?`<details><summary>${j.more.length} more highlights</summary><ul>${j.more.map(x=>`<li>${x}</li>`).join('')}</ul></details>`:''}</li>`).join('');
+$('#toolshed').innerHTML = PROFILE.toolshed.map(([h,t])=>`<div><h4>${h}</h4><p>${t}</p></div>`).join('');
+$('#creds').innerHTML = PROFILE.creds.map(([h,t])=>`<div><h4>${h}</h4><p>${t}</p></div>`).join('');
+$('#openTo').textContent = PROFILE.openTo;
+$('#projectList').innerHTML = PROFILE.projects.map(p=>`<article class="proj">${p.status?`<span class="status">${p.status}</span>`:''}<h3>${p.t}</h3>${p.sub?`<p class="sub">${p.sub}</p>`:''}<p>${p.d}</p>${p.pts?`<ul>${p.pts.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}<div class="tags">${p.tags.map(t=>`<span>${t}</span>`).join('')}</div>${p.link?`<p style="margin:14px 0 0"><a href="${p.link}" target="_blank" rel="noopener">Visit</a></p>`:''}</article>`).join('');
 $('#contactLinks').innerHTML = PROFILE.contact.map(c=>`<a class="btn" href="${c.href}" target="_blank" rel="noopener">${c.label}</a>`).join('');
 
 /* ---------- toast ---------- */
@@ -658,7 +758,7 @@ if(window.gsap && !reduce){
   gsap.registerPlugin(ScrollTrigger);
   // split the name into letters for the opening
   const nm=$('#name'); const sw=nm.querySelector('.swash').outerHTML;
-  nm.innerHTML = 'Doct'.split('').map(ch=>`<span class="ch">${ch}</span>`).join('') + sw + '<span class="ch">r</span>';
+  nm.innerHTML = 'Saket'.split('').map(ch=>`<span class="ch">${ch}</span>`).join('') + sw;
   const tl=gsap.timeline({defaults:{ease:'power3.out'}});
   tl.from('.sun',{y:140,scale:.6,opacity:0,duration:1.8,ease:'sine.out'})
     .from('#name .ch',{yPercent:110,opacity:0,rotate:6,stagger:.07,duration:1.1},'-=1.3')
