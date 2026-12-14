@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Saket Sharma — senior full stack engineer</title>
+<title>Doctor “Cliff Waters” — Saket Sharma</title>
 <meta name="description" content="Saket Sharma, senior full stack software engineer. Eight years building payment systems at Mastercard, Visa and State Street in Java, Spring Boot, React and AWS.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -48,8 +48,10 @@ body.dusk .sun{background:radial-gradient(circle at 35% 35%,#FFFFFF,#ECEAF7 60%,
 .name{font-family:var(--display);font-style:italic;font-weight:400;font-size:clamp(5rem,17vw,13.5rem);line-height:.86;margin:0;letter-spacing:-.035em;
   color:var(--ink);user-select:none;cursor:default}
 body.dusk .name,body.dusk .tagline{color:#FFF7F4}
-.name .swash{display:inline-block;color:var(--rhodo);font-style:normal;font-size:.42em;vertical-align:top;margin-left:.06em;transform:translateY(.25em)}
-.tagline{font-size:clamp(1.05rem,2vw,1.3rem);max-width:34ch;margin:1.4rem 0 2rem;color:var(--ink);transition:color 1.6s}
+.name .swash{display:inline-block;color:var(--rhodo);font-style:normal;transform:translateY(-.08em)}
+.aka{font-family:var(--display);font-style:italic;font-size:clamp(1.5rem,3.4vw,2.4rem);color:var(--pond-deep);margin:.35em 0 0 .12em;line-height:1.1;transition:color 1.6s}
+body.dusk .aka{color:#FCE8EC}
+.tagline{font-size:clamp(1.05rem,2vw,1.3rem);max-width:34ch;margin:1rem 0 2rem;color:var(--ink);transition:color 1.6s}
 .btns{display:flex;gap:14px;flex-wrap:wrap}
 .btn{font:700 1rem var(--body);padding:.85em 1.5em;border-radius:999px;border:2px solid var(--ink);background:var(--ink);color:var(--paper);text-decoration:none;cursor:pointer;transition:transform .2s, background .2s}
 .btn.ghost{background:rgba(255,255,255,.55);color:var(--ink);backdrop-filter:blur(6px)}
@@ -198,7 +200,8 @@ footer button{background:none;border:0;color:#fff;font:inherit;text-decoration:u
   <canvas id="sky" aria-label="Rain falling on a lotus pond. Tap the water to bloom a lotus."></canvas>
   <button class="sun" id="sun" aria-label="The sun"></button>
   <div class="hero-copy">
-    <h1 class="name" id="name">Saket<span class="swash">✿</span></h1>
+    <h1 class="name" id="name">Doct<span class="swash">✿</span>r</h1>
+    <p class="aka" id="aka">“Cliff Waters”</p>
     <p class="tagline" id="tagline">Saket Sharma, senior full stack engineer. Eight years building payment systems for Mastercard, Visa and State Street.</p>
     <div class="btns">
       <a class="btn" href="#work">See my work</a>
@@ -758,12 +761,13 @@ if(window.gsap && !reduce){
   gsap.registerPlugin(ScrollTrigger);
   // split the name into letters for the opening
   const nm=$('#name'); const sw=nm.querySelector('.swash').outerHTML;
-  nm.innerHTML = 'Saket'.split('').map(ch=>`<span class="ch">${ch}</span>`).join('') + sw;
+  nm.innerHTML = 'Doct'.split('').map(ch=>`<span class="ch">${ch}</span>`).join('') + sw + '<span class="ch">r</span>';
   const tl=gsap.timeline({defaults:{ease:'power3.out'}});
   tl.from('.sun',{y:140,scale:.6,opacity:0,duration:1.8,ease:'sine.out'})
     .from('#name .ch',{yPercent:110,opacity:0,rotate:6,stagger:.07,duration:1.1},'-=1.3')
     .from('#name .swash',{scale:0,rotate:-180,duration:1.2,ease:'back.out(2)'},'-=.7')
-    .from('#tagline',{y:20,opacity:0,duration:.8},'-=.8')
+    .from('#aka',{y:14,opacity:0,duration:.8},'-=.8')
+    .from('#tagline',{y:20,opacity:0,duration:.8},'-=.6')
     .from('.hero .btns > *',{y:16,opacity:0,stagger:.1,duration:.6},'-=.5');
   // the sun sinks and the copy drifts as you leave the hero
   gsap.to('.sun',{y:180,ease:'none',scrollTrigger:{trigger:'.hero',start:'top top',end:'bottom top',scrub:true}});
