@@ -494,7 +494,13 @@ function sizeSky(){
   clouds = Array.from({length:6},(_,i)=>({x:Math.random()*W, y:30+Math.random()*H*0.35, s:.6+Math.random()*0.9, v:.08+Math.random()*.18}));
   fireflies = Array.from({length:40},()=>({x:Math.random()*W,y:Math.random()*pondY,p:Math.random()*6.28}));
   buildRanges(); mtnCache = {}; buildFlag();
+  // diyos: a few floating on the pond, a row on the shore by the flag
+  const nFloat = W < 700 ? 4 : 7;
+  diyos = Array.from({length:nFloat}, (_,i) => ({ float:true, x:(i+0.5)*W/nFloat + Math.sin(i*5)*W*0.04, y:pondY + 22 + ((i*53)%4)*(H-pondY-50)/4, s: W < 700 ? 0.8 : 1, ph:i*1.7, on:i*0.13 }));
+  const sx0 = flag ? flag.poleX : W*0.8;
+  [-58,-38,38,58].forEach((dx,i) => diyos.push({ float:false, x:sx0+dx, y:pondY+2, s:0.8, ph:i*2.3+1, on:0.9+i*0.08 }));
 }
+let diyos = [], diyoLight = 0;
 /* ---------- Himalaya: three layered ranges, cached per mode ---------- */
 let ranges = [], mtnCache = {};
 function seeded(n){ return () => (n = (n * 16807) % 2147483647) / 2147483647; }
@@ -606,6 +612,48 @@ function drawFlag(t){
   sx.fillStyle = '#E9B44C'; sx.beginPath(); sx.arc(poleX, top - 8, 4, 0, 7); sx.fill();
   sx.drawImage(wave, poleX + 1.5, top - pad, fw, wave.height / DPR);
 }
+/* ---------- diyos: clay lamps that light up at dusk ---------- */
+function drawDiyos(t, dusk){
+  diyoLight = Math.max(0, Math.min(2.2, diyoLight + (dusk ? 0.006 : -0.03)));
+  if(diyoLight <= 0) return;
+  for(const d of diyos){
+    const a = Math.max(0, Math.min(1, (diyoLight - d.on) * 2.5)); // each lamp lights in turn
+    if(a <= 0) continue;
+    const bob = d.float && !reduce ? Math.sin(t/900 + d.ph) * 2 : 0;
+    if(d.float && !reduce){ d.x += storm ? 0.35 : 0.06; if(d.x > W + 30) d.x = -30; }
+    const x = d.x, y = d.y + bob, s = d.s;
+    const fl = reduce ? 1 : 0.85 + 0.15*Math.sin(t/70 + d.ph*3) + 0.08*Math.sin(t/23 + d.ph);
+    sx.save();
+    // glow on the air and its reflection on the water
+    sx.globalCompositeOperation = 'lighter';
+    const gr = sx.createRadialGradient(x, y-10*s, 0, x, y-10*s, 46*s*fl);
+    gr.addColorStop(0, `rgba(255,190,90,${0.55*a})`); gr.addColorStop(1, 'rgba(255,140,40,0)');
+    sx.fillStyle = gr; sx.beginPath(); sx.arc(x, y-10*s, 46*s*fl, 0, 7); sx.fill();
+    if(d.float){
+      const rg = sx.createLinearGradient(0, y+4, 0, y+40*s);
+      rg.addColorStop(0, `rgba(255,180,80,${0.45*a})`); rg.addColorStop(1, 'rgba(255,150,60,0)');
+      sx.fillStyle = rg;
+      const dx = reduce ? 0 : Math.sin(t/300 + d.ph)*1.5, stretch = reduce ? 1 : 1 + 0.12*Math.sin(t/450 + d.ph);
+      sx.beginPath(); sx.ellipse(x + 3*s + dx, y + 20*s*stretch, 5*s, 17*s*stretch, 0, 0, 7); sx.fill();
+    }
+    sx.globalCompositeOperation = 'source-over';
+    // clay bowl
+    sx.fillStyle = '#A9512C';
+    sx.beginPath(); sx.moveTo(x-11*s, y-4*s); sx.quadraticCurveTo(x, y+7*s, x+11*s, y-4*s); sx.lineTo(x+8*s, y-4*s); sx.closePath(); sx.fill();
+    sx.beginPath(); sx.moveTo(x+8*s, y-5*s); sx.lineTo(x+14*s, y-8*s); sx.lineTo(x+10*s, y-3*s); sx.closePath(); sx.fill(); // spout
+    sx.fillStyle = '#D07A45'; sx.beginPath(); sx.ellipse(x, y-4*s, 11*s, 2.6*s, 0, 0, 7); sx.fill();
+    sx.fillStyle = '#6B2E17'; sx.beginPath(); sx.ellipse(x, y-4*s, 8*s, 1.6*s, 0, 0, 7); sx.fill();
+    // flame, at the spout
+    const fx = x + 12*s, fy = y - 8*s, fh = 13*s*fl, sway = reduce ? 0 : Math.sin(t/110 + d.ph)*1.6*s + (storm ? 2.5*s : 0.6*s);
+    sx.globalAlpha = a;
+    const fg = sx.createLinearGradient(0, fy - fh, 0, fy);
+    fg.addColorStop(0, '#FF8A1F'); fg.addColorStop(0.55, '#FFC24A'); fg.addColorStop(1, '#FFF4C8');
+    sx.fillStyle = fg;
+    sx.beginPath(); sx.moveTo(fx, fy); sx.quadraticCurveTo(fx - 4.5*s, fy - fh*0.45, fx + sway, fy - fh); sx.quadraticCurveTo(fx + 4.5*s, fy - fh*0.45, fx, fy); sx.fill();
+    sx.fillStyle = 'rgba(255,255,240,.9)'; sx.beginPath(); sx.ellipse(fx + sway*0.2, fy - 3*s, 1.4*s, 3*s, 0, 0, 7); sx.fill();
+    sx.restore();
+  }
+}
 function drawMountains(t, dusk){ sx.drawImage(mountainCanvas(dusk), 0, 0, W, pondY); }
 function drawReflection(t, dusk){
   const mc = mountainCanvas(dusk);
@@ -683,6 +731,7 @@ function frame(t){
   pads.forEach(p=>{ sx.fillStyle='#5E9B62'; sx.beginPath(); sx.moveTo(p.x,p.y); sx.ellipse(p.x,p.y,p.r,p.r*0.38,0,0.25,Math.PI*2-0.05); sx.closePath(); sx.fill(); sx.strokeStyle='rgba(255,255,255,.2)'; sx.beginPath(); sx.moveTo(p.x,p.y); sx.lineTo(p.x+p.r*.7,p.y-p.r*.1); sx.stroke(); });
   drawFrog(); if(frog.jump>0) frog.jump--;
   drawFlag(t);
+  drawDiyos(t, dusk);
   // rain
   const rate = storm>0 ? 9 : (raining ? 3 : 0);
   if(!reduce) for(let i=0;i<rate;i++) drops.push({x:Math.random()*W*1.1 - W*0.1, y:-20, v:9+Math.random()*6, l:10+Math.random()*12});
@@ -739,7 +788,7 @@ $('#sun').onclick=()=>{
   const lines=["Warm, isn't it?","Still shining.","Getting a little sleepy…","Okay, okay."];
   if(sunClicks<5){ toast("☀", lines[sunClicks-1]); return; }
   sunClicks=0; document.body.classList.toggle('dusk');
-  if(document.body.classList.contains('dusk')){ toast("Saanjh","Evening falls on the pond. Fireflies are out."); egg('dusk'); $('#sun').setAttribute('aria-label','The moon'); }
+  if(document.body.classList.contains('dusk')){ toast("Saanjh","Evening falls on the pond. The diyos are lit and the fireflies are out."); egg('dusk'); $('#sun').setAttribute('aria-label','The moon'); }
   else { $('#sun').setAttribute('aria-label','The sun'); toast("Bihana","Good morning again."); }
 };
 
