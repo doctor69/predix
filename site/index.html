@@ -42,9 +42,25 @@ body.dusk .scene{background:linear-gradient(180deg,#3B3F6E 0%,#7C6A9E 40%,#E7A6B
 /* content floats over the fixed scene; only the boxes catch clicks so the pond stays tappable */
 header.hero,main,footer{position:relative;z-index:1;pointer-events:none}
 .hero{min-height:100svh;display:flex;align-items:center}
-main section > .wrap{pointer-events:auto;background:rgba(251,252,254,.86);-webkit-backdrop-filter:blur(12px) saturate(1.1);backdrop-filter:blur(12px) saturate(1.1);
-  border-radius:30px;padding:52px 48px;box-shadow:0 30px 70px -40px rgba(38,48,77,.45);border:1px solid rgba(255,255,255,.6);max-width:1080px}
-body.dusk main section > .wrap{background:rgba(251,250,255,.84)}
+/* tinted glass: each box takes a color from the garden; text inside is a shade darker so it stays readable over the pond */
+main section > .wrap{pointer-events:auto;--glass:255,244,247;--glass2:252,232,238;
+  background:linear-gradient(160deg,rgba(var(--glass),.66),rgba(var(--glass2),.5));
+  -webkit-backdrop-filter:blur(18px) saturate(1.3);backdrop-filter:blur(18px) saturate(1.3);
+  border-radius:30px;padding:52px 48px;box-shadow:0 30px 70px -40px rgba(38,48,77,.45),inset 0 1px 0 rgba(255,255,255,.7);
+  border:1px solid rgba(255,255,255,.65);max-width:1080px;
+  --ink:#1E2540;--ink-soft:#3A425E;--pond-deep:#164A52;--rhodo:#A82640;color:var(--ink)}
+body.dusk main section > .wrap{background:linear-gradient(160deg,rgba(var(--glass),.8),rgba(var(--glass2),.68))}
+#work > .wrap{--glass:240,248,255;--glass2:221,236,250}
+#skills > .wrap{--glass:243,251,244;--glass2:224,243,229}
+#projects > .wrap{--glass:255,248,238;--glass2:252,235,212}
+#games > .wrap{--glass:246,242,255;--glass2:232,225,250}
+.proj{background:rgba(255,255,255,.5)!important;border-color:rgba(255,255,255,.7)!important}
+.proj:nth-child(1){background:linear-gradient(135deg,rgba(252,232,236,.75),rgba(255,255,255,.45))!important}
+.proj:nth-child(2){background:linear-gradient(160deg,rgba(226,240,247,.75),rgba(255,255,255,.45))!important}
+.proj:nth-child(4){background:linear-gradient(160deg,rgba(231,242,230,.75),rgba(255,255,255,.45))!important}
+.proj:nth-child(5){background:linear-gradient(160deg,rgba(239,234,247,.75),rgba(255,255,255,.45))!important}
+.game{background:rgba(255,255,255,.45)!important;border-color:rgba(255,255,255,.7)!important}
+.tags span{background:rgba(22,74,82,.1)}
 footer .wrap > *{pointer-events:auto}
 .sun{position:absolute;top:9%;right:11%;width:110px;height:110px;border-radius:50%;border:0;padding:0;cursor:pointer;
   background:radial-gradient(circle at 40% 40%,#FFF6D8,#FBE19A 55%,#F6C873 100%);
@@ -843,7 +859,7 @@ addEventListener('keydown',e=>{
    ===================================================== */
 (function(){
   const svg=$('#garden'), NS='http://www.w3.org/2000/svg', S=PROFILE.skills, n=S.length;
-  const ground = document.createElementNS(NS,'path'); ground.setAttribute('d','M0 330 Q250 316 500 330 T1000 328 L1000 380 L0 380Z'); ground.setAttribute('fill','#DDEBD7'); svg.appendChild(ground);
+  const ground = document.createElementNS(NS,'path'); ground.setAttribute('d','M0 330 Q250 316 500 330 T1000 328 L1000 380 L0 380Z'); ground.setAttribute('fill','rgba(126,178,120,.22)'); svg.appendChild(ground);
   S.forEach((s,i)=>{
     const x = 45 + i*(910/(n-1)), top = 320 - s.h*250, col = PROFILE.groups[s.g][1];
     const g=document.createElementNS(NS,'g'); g.setAttribute('class','stem-g'); g.setAttribute('tabindex','0'); g.setAttribute('role','listitem');
