@@ -28,6 +28,22 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      # The vault's AES-256 key is generated here exactly once and stored as a Worker secret.
+      # It is never printed. If listing secrets fails, the job stops rather than risk replacing an existing key.
+      - name: Ensure vault encryption key exists
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          list=$(npx wrangler secret list --name predix-api)
+          if printf '%s' "$list" | grep -q '"VAULT_KEY"'; then
+            echo "VAULT_KEY already set; leaving it alone."
+          else
+            openssl rand -base64 32 | npx wrangler secret put VAULT_KEY --name predix-api > /dev/null
+            echo "VAULT_KEY created."
+          fi
+
       - name: Deploy Worker
         uses: cloudflare/wrangler-action@v3
         with:

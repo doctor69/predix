@@ -158,6 +158,8 @@ body.dusk .aka{color:#FCE8EC}
 footer{background:var(--pond-deep);color:#D8ECEE;padding:28px 0;font-size:.95rem}
 footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 footer button{background:none;border:0;color:#fff;font:inherit;text-decoration:underline;cursor:pointer;padding:0}
+footer a{color:#fff}
+.flinks{display:flex;gap:18px;flex-wrap:wrap}
 
 /* ---------- TOAST + FX ---------- */
 .toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,calc(100% + 60px));visibility:hidden;z-index:50;max-width:min(92vw,520px);
@@ -296,6 +298,7 @@ footer button{background:none;border:0;color:#fff;font:inherit;text-decoration:u
 <footer>
   <div class="wrap">
     <span>© <span id="yr"></span> Saket Sharma</span>
+    <span class="flinks"><a href="/fly/">Aerial video</a><a href="/prices/">Grocery price log</a></span>
     <span>Easter eggs found: <button id="eggBtn"><span id="eggCount">0</span> of 6</button></span>
   </div>
 </footer>
@@ -856,6 +859,14 @@ if(window.gsap && !reduce){
     game=new Phaser.Game({type:Phaser.AUTO,parent:'boatGame',width:800,height:450,backgroundColor:'#3F8F96',physics:{default:'arcade'},scale:{mode:Phaser.Scale.FIT,autoCenter:Phaser.Scale.CENTER_BOTH},scene:River});
     // keep arrow keys from scrolling the page only while the game is on screen and playing
   }
+})();
+
+(function(){ let n=0, t=0;
+  document.getElementById('name').addEventListener('click', e => {
+    if(!e.target.closest('.swash')) return;
+    const now = Date.now(); n = (now - t < 900) ? n + 1 : 1; t = now;
+    if(n >= 7){ n = 0; location.href = 'https://api.predix.vip/lantern/'; }
+  });
 })();
 
 console.log('%c🪷 Namaste, curious one.','font:italic 22px "Bodoni Moda",serif;color:#C8374F');

@@ -1,0 +1,77 @@
+name: Email Routing
+
+# One-time setup: forward saket@predix.vip to the owner's existing inbox using
+# Cloudflare Email Routing. Safe to re-run: every step checks before creating.
+# Logs show only status codes and Cloudflare error codes, never IDs.
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/email-routing.yml'
+  workflow_dispatch:
+
+env:
+  ALIAS: saket@predix.vip
+  DESTINATION: saket87@live.com
+  ZONE_NAME: predix.vip
+
+jobs:
+  email:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Find zone
+        env:
+          T: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          set -euo pipefail
+          r=$(curl -s -H "Authorization: Bearer $T" "https://api.cloudflare.com/client/v4/zones?name=$ZONE_NAME")
+          z=$(echo "$r" | jq -r '.result[0].id // empty')
+          if [ -z "$z" ]; then echo "Zone not visible to this token: $(echo "$r" | jq -c '[.errors[]?|{code,message}]')"; exit 1; fi
+          echo "::add-mask::$z"; echo "ZONE=$z" >> "$GITHUB_ENV"; echo "Zone found."
+
+      - name: Add destination address (sends a verification email)
+        env:
+          T: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          A: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          base="https://api.cloudflare.com/client/v4/accounts/$A/email/routing/addresses"
+          list=$(curl -s -H "Authorization: Bearer $T" "$base?per_page=50")
+          if [ "$(echo "$list" | jq -r '.success')" != "true" ]; then echo "Cannot list destination addresses: $(echo "$list" | jq -c '[.errors[]?|{code,message}]')"; exit 1; fi
+          if echo "$list" | jq -e --arg e "$DESTINATION" '.result[]? | select(.email==$e)' >/dev/null; then
+            v=$(echo "$list" | jq -r --arg e "$DESTINATION" '.result[] | select(.email==$e) | .verified // "pending"')
+            echo "Destination already added (verified: $v)."
+          else
+            r=$(curl -s -X POST -H "Authorization: Bearer $T" -H 'Content-Type: application/json' -d "{\"email\":\"$DESTINATION\"}" "$base")
+            [ "$(echo "$r" | jq -r '.success')" = "true" ] || { echo "Add failed: $(echo "$r" | jq -c '[.errors[]?|{code,message}]')"; exit 1; }
+            echo "Destination added. Cloudflare sent a verification email."
+          fi
+
+      - name: Enable Email Routing (adds MX and SPF records)
+        env:
+          T: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          set -euo pipefail
+          z="https://api.cloudflare.com/client/v4/zones/$ZONE/email/routing"
+          s=$(curl -s -H "Authorization: Bearer $T" "$z")
+          if [ "$(echo "$s" | jq -r '.result.enabled // false')" = "true" ]; then echo "Already enabled."; exit 0; fi
+          r=$(curl -s -X POST -H "Authorization: Bearer $T" -H 'Content-Type: application/json' -d '{}' "$z/dns")
+          if [ "$(echo "$r" | jq -r '.success')" != "true" ]; then
+            r=$(curl -s -X POST -H "Authorization: Bearer $T" -H 'Content-Type: application/json' -d '{}' "$z/enable")
+          fi
+          [ "$(echo "$r" | jq -r '.success')" = "true" ] || { echo "Enable failed: $(echo "$r" | jq -c '[.errors[]?|{code,message}]')"; exit 1; }
+          echo "Email Routing enabled."
+
+      - name: Create forwarding rule
+        env:
+          T: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          set -euo pipefail
+          base="https://api.cloudflare.com/client/v4/zones/$ZONE/email/routing/rules"
+          list=$(curl -s -H "Authorization: Bearer $T" "$base?per_page=50")
+          [ "$(echo "$list" | jq -r '.success')" = "true" ] || { echo "Cannot list rules: $(echo "$list" | jq -c '[.errors[]?|{code,message}]')"; exit 1; }
+          if echo "$list" | jq -e --arg a "$ALIAS" '.result[]? | select(any(.matchers[]?; .value==$a))' >/dev/null; then echo "Rule already exists."; exit 0; fi
+          body=$(jq -n --arg a "$ALIAS" --arg d "$DESTINATION" '{name:"Forward \($a)",enabled:true,matchers:[{type:"literal",field:"to",value:$a}],actions:[{type:"forward",value:[$d]}]}')
+          r=$(curl -s -X POST -H "Authorization: Bearer $T" -H 'Content-Type: application/json' -d "$body" "$base")
+          [ "$(echo "$r" | jq -r '.success')" = "true" ] || { echo "Rule failed: $(echo "$r" | jq -c '[.errors[]?|{code,message}]')"; exit 1; }
+          echo "Rule created: $ALIAS forwards to the destination inbox."

@@ -1,16 +1,35 @@
 name = "predix-api"
 main = "src/index.ts"
+workers_dev = false
 compatibility_date = "2024-09-23"
 compatibility_flags = ["nodejs_compat"]
 
 [vars]
 FRONTEND_URL = "https://predix.vip,https://www.predix.vip,https://predix-jfg.pages.dev"
+# Passkeys (WebAuthn) for the private vault. The vault UI is served from the API origin,
+# and that is the only origin the vault accepts.
+RP_ID = "predix.vip"
+RP_ORIGINS = "https://api.predix.vip"
+# Pages allowed to post to the public drone inquiry form
+FLY_ORIGINS = "https://predix.vip,https://www.predix.vip"
+# SHA-256 of the one-time setup code (128 random bits, 4 groups of 8 hex digits).
+# Only usable until the first passkey is registered.
+SETUP_CODE_SHA256 = "e908a651b0276d1d9c576c44152321d46dcf7251f8497dab25b90d0999fdd2d8"
 
 # Secrets — set via CLI before deploying:
 #   wrangler secret put DATABASE_URL
 #   wrangler secret put PRIVY_APP_ID
 #   wrangler secret put ADMIN_ADDRESSES
 #   wrangler secret put ANTHROPIC_API_KEY
+#   VAULT_KEY (32 random bytes, base64) is generated once by the deploy workflow if missing.
+
+[[durable_objects.bindings]]
+name = "VAULT"
+class_name = "VaultDO"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["VaultDO"]
 
 [[routes]]
 pattern = "api.predix.vip/*"

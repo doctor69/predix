@@ -1,0 +1,469 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aerial video in Central Florida — Sita Suman Aerials</title>
+<meta name="description" content="Drone video and photography in Central Florida by an FAA Part 107 certified remote pilot. Real estate, events, construction progress, roof and property imagery, and business promo. Request a quote.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Public+Sans:ital,wght@0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --mist:#F3F6F4; --survey:#FBFCFA; --lake:#2E6F95; --lake-soft:#BFD9E6; --sawgrass:#6E8F5B;
+  --contour:#C98A3B; --ink:#1D2B36; --ink-soft:#52626E; --signal:#E2613B; --rule:#D9E1DC;
+  --display:'Archivo', 'Arial Narrow', sans-serif; --body:'Public Sans', system-ui, sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--survey);color:var(--ink);font-family:var(--body);font-size:17.5px;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:var(--lake)}
+:focus-visible{outline:3px solid var(--signal);outline-offset:3px;border-radius:3px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+h1,h2,h3{font-family:var(--display);font-stretch:112%;letter-spacing:-.01em;line-height:1.02;margin:0}
+h2{font-size:clamp(2rem,4.4vw,3.2rem);font-weight:780;margin-bottom:.35em}
+section{padding:104px 0;position:relative}
+.lede{color:var(--ink-soft);max-width:56ch;margin:0 0 2.6rem}
+
+/* ---------- top bar ---------- */
+.bar{position:absolute;top:0;left:0;right:0;z-index:5}
+.bar .wrap{display:flex;justify-content:space-between;align-items:center;padding-top:20px;gap:16px}
+.brand{font-family:var(--display);font-stretch:125%;font-weight:800;font-size:1.05rem;letter-spacing:.01em;color:var(--ink);text-decoration:none;display:flex;align-items:center;gap:10px}
+.brand svg{width:26px;height:26px}
+.bar nav{display:flex;gap:22px;font-weight:500;font-size:.98rem}
+.bar nav a{color:var(--ink);text-decoration:none}
+.bar nav a:hover{color:var(--lake)}
+
+/* ---------- hero: live survey map ---------- */
+.hero{position:relative;min-height:min(100svh,920px);display:flex;align-items:center;overflow:hidden;background:var(--mist)}
+#terrain,#flight{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hero::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(90deg,rgba(251,252,250,.96) 0%,rgba(251,252,250,.86) 34%,rgba(251,252,250,0) 62%),
+             linear-gradient(180deg,rgba(255,244,224,.55) 0%,rgba(255,244,224,0) 30%)}
+.hero-copy{position:relative;z-index:3;padding-top:110px;padding-bottom:90px;width:100%}
+.hero h1{font-size:clamp(2.7rem,7.4vw,6rem);font-weight:800;font-stretch:118%;max-width:11ch}
+.hero h1 .alt{display:block;font-stretch:72%;font-weight:500;color:var(--lake)}
+.hero p{max-width:40ch;font-size:clamp(1.05rem,1.8vw,1.22rem);margin:1.4rem 0 2rem}
+.cta{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.btn{display:inline-flex;align-items:center;gap:8px;font:700 1rem var(--body);padding:.85em 1.4em;border-radius:6px;border:2px solid var(--ink);background:var(--ink);color:#fff;text-decoration:none;cursor:pointer}
+.btn.line{background:transparent;color:var(--ink)}
+.btn:hover{background:var(--lake);border-color:var(--lake);color:#fff}
+.readout{position:absolute;right:24px;bottom:22px;z-index:3;display:flex;gap:18px;font-size:.85rem;color:var(--ink-soft);font-variant-numeric:tabular-nums;background:rgba(251,252,250,.8);padding:8px 14px;border-radius:6px;border:1px solid var(--rule)}
+.readout b{color:var(--ink);font-weight:700}
+
+/* ---------- legend (services) ---------- */
+.legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:0;border-top:2px solid var(--ink)}
+.legend article{display:grid;grid-template-columns:56px 1fr;gap:18px;padding:26px 22px 28px 0;border-bottom:1px solid var(--rule)}
+.legend svg{width:56px;height:56px}
+.legend h3{font-size:1.35rem;font-weight:720;margin:.1em 0 .35em}
+.legend p{margin:0;color:var(--ink-soft);font-size:1rem}
+
+/* ---------- reels ---------- */
+.reels-sec{background:linear-gradient(180deg,var(--mist),var(--survey))}
+.reels{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.reel{position:relative;aspect-ratio:16/10;border-radius:8px;overflow:hidden;border:1px solid var(--rule);background:#E7EEEA}
+.reel button{all:unset;cursor:pointer;position:absolute;inset:0;display:grid;place-items:center}
+.reel img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.reel .play{width:64px;height:64px;border-radius:50%;background:rgba(29,43,54,.82);display:grid;place-items:center;z-index:1}
+.reel .cap{position:absolute;left:0;right:0;bottom:0;padding:12px 14px;background:linear-gradient(0deg,rgba(29,43,54,.75),transparent);color:#fff;font-weight:700;z-index:1}
+.reel iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.reel.pending svg{position:absolute;inset:0;width:100%;height:100%}
+.reel.pending .cap{left:12px;right:auto;bottom:12px;padding:8px 12px;border-radius:6px;background:rgba(251,252,250,.92);color:var(--ink);font-weight:500;font-size:.92rem}
+.reel.pending .cap b{display:block;font-family:var(--display);font-stretch:110%;font-size:1.15rem}
+
+/* ---------- pilot & gear ---------- */
+.pilot{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:start}
+.spec{margin:0;display:grid;grid-template-columns:auto 1fr;gap:12px 24px;border-top:2px solid var(--ink);padding-top:20px}
+.spec dt{font-weight:700}
+.spec dd{margin:0;color:var(--ink-soft)}
+.badge{display:inline-flex;align-items:center;gap:10px;border:2px solid var(--ink);border-radius:999px;padding:6px 14px 6px 8px;font-weight:700;font-size:.92rem;background:#fff}
+.badge svg{width:24px;height:24px}
+
+/* ---------- request form ---------- */
+.request{background:var(--ink);color:#EAF1F4}
+.request h2{color:#fff}
+.request .lede{color:#B9C8D0}
+form{display:grid;grid-template-columns:1fr 1fr;gap:18px 22px;max-width:860px}
+.f{display:flex;flex-direction:column;gap:6px}
+.f.full{grid-column:1/-1}
+label{font-weight:700;font-size:.95rem}
+label .opt{font-weight:400;color:#9FB1BB}
+input,select,textarea{font:inherit;font-size:1rem;color:var(--ink);background:#fff;border:2px solid transparent;border-radius:6px;padding:.7em .85em;width:100%}
+textarea{min-height:130px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--signal)}
+[aria-invalid="true"]{border-color:#F59A80}
+.err{color:#FFB39E;font-size:.9rem;min-height:1.2em}
+.hp{position:absolute!important;left:-10000px!important;width:1px;height:1px;overflow:hidden}
+.submit-row{grid-column:1/-1;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.request .btn{background:var(--signal);border-color:var(--signal)}
+.request .btn:hover{background:#fff;color:var(--ink);border-color:#fff}
+.request .btn[disabled]{opacity:.6;cursor:wait}
+#formMsg{margin:0;font-weight:500}
+#formMsg a{color:#fff}
+.done{max-width:640px;border:2px solid var(--signal);border-radius:10px;padding:28px}
+.done h3{font-size:1.8rem;color:#fff;margin-bottom:.3em}
+
+footer{background:#15212A;color:#B9C8D0;padding:28px 0;font-size:.95rem}
+footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+footer a{color:#fff}
+footer .badge{background:transparent;color:#fff;border-color:#4B5E6A}
+
+@media (max-width:860px){
+  section{padding:76px 0}
+  .reels{grid-template-columns:1fr}
+  .pilot{grid-template-columns:1fr;gap:36px}
+  form{grid-template-columns:1fr}
+  .bar nav{display:none}
+  .hero::after{background:linear-gradient(180deg,rgba(251,252,250,.35) 0%,rgba(251,252,250,.1) 22%,rgba(251,252,250,.9) 50%,rgba(251,252,250,.96) 100%)}
+  .hero{align-items:flex-end}
+  .hero-copy{padding-top:300px;padding-bottom:96px}
+  .readout{left:16px;right:16px;bottom:14px;justify-content:space-between;gap:8px;font-size:.78rem}
+  .legend article{padding-right:0}
+}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+
+<header class="hero" id="top">
+  <canvas id="terrain" aria-hidden="true"></canvas>
+  <svg id="flight" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <path id="route" fill="none" stroke="#E2613B" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="1 0"/>
+    <g id="waypoints"></g>
+    <g id="drone">
+      <circle r="26" fill="rgba(226,97,59,.14)"/>
+      <g stroke="#1D2B36" stroke-width="2.4" stroke-linecap="round">
+        <line x1="-10" y1="-10" x2="10" y2="10"/><line x1="10" y1="-10" x2="-10" y2="10"/>
+      </g>
+      <circle cx="-11" cy="-11" r="6" fill="none" stroke="#1D2B36" stroke-width="1.6"/>
+      <circle cx="11" cy="-11" r="6" fill="none" stroke="#1D2B36" stroke-width="1.6"/>
+      <circle cx="-11" cy="11" r="6" fill="none" stroke="#1D2B36" stroke-width="1.6"/>
+      <circle cx="11" cy="11" r="6" fill="none" stroke="#1D2B36" stroke-width="1.6"/>
+      <rect x="-5" y="-5" width="10" height="10" rx="2" fill="#E2613B"/>
+    </g>
+  </svg>
+  <div class="bar"><div class="wrap">
+    <a class="brand" href="#top" id="brandLink"><svg viewBox="0 0 26 26" aria-hidden="true"><g fill="none" stroke="#1D2B36" stroke-width="2"><circle cx="6" cy="6" r="4"/><circle cx="20" cy="6" r="4"/><circle cx="6" cy="20" r="4"/><circle cx="20" cy="20" r="4"/><path d="M9 9l8 8M17 9l-8 8"/></g><rect x="10" y="10" width="6" height="6" rx="1.5" fill="#E2613B"/></svg><span class="brandName"></span></a>
+    <nav aria-label="Sections"><a href="#services">Services</a><a href="#reels">Reels</a><a href="#pilot">Pilot</a><a href="#request">Request a quote</a></nav>
+  </div></div>
+  <div class="wrap hero-copy">
+    <h1>Central Florida<span class="alt">from 400 feet up.</span></h1>
+    <p id="heroLine">Aerial video and photos for listings, events, job sites and roofs, flown by an FAA Part 107 certified pilot.</p>
+    <div class="cta">
+      <a class="btn" href="#request">Request a quote</a>
+      <a class="btn line" href="#services">See services</a>
+    </div>
+  </div>
+  <div class="readout" aria-hidden="true"><span>ALT <b id="alt">0</b> ft</span><span>SPD <b id="spd">0</b> mph</span><span>4K/60 <b>HDR</b></span></div>
+</header>
+
+<main>
+<section id="services">
+  <div class="wrap">
+    <h2>What I fly</h2>
+    <p class="lede">Every job starts with a quote. Tell me the place, the date and what you need to show, and I'll plan the flight around it.</p>
+    <div class="legend" id="legend"></div>
+  </div>
+</section>
+
+<section class="reels-sec" id="reels">
+  <div class="wrap">
+    <h2>Reels</h2>
+    <p class="lede" id="reelsLede"></p>
+    <div class="reels" id="reelGrid"></div>
+  </div>
+</section>
+
+<section id="pilot">
+  <div class="wrap pilot">
+    <div>
+      <h2>The pilot</h2>
+      <p id="pilotText"></p>
+      <p><span class="badge"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#2E6F95"/><path d="M7 12.5l3.2 3L17 8.5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>FAA Part 107 certified</span></p>
+    </div>
+    <dl class="spec" id="spec"></dl>
+  </div>
+</section>
+
+<section class="request" id="request">
+  <div class="wrap">
+    <h2>Request a quote</h2>
+    <p class="lede">Send the details and I'll reply by email with questions and a quote.</p>
+    <div id="formWrap">
+      <form id="quote" novalidate>
+        <div class="f"><label for="name">Name</label><input id="name" name="name" autocomplete="name" required maxlength="120"><span class="err" id="name-err"></span></div>
+        <div class="f"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" required maxlength="200"><span class="err" id="email-err"></span></div>
+        <div class="f"><label for="phone">Phone <span class="opt">(optional)</span></label><input id="phone" name="phone" type="tel" autocomplete="tel" maxlength="40"><span class="err" id="phone-err"></span></div>
+        <div class="f"><label for="service">Service</label><select id="service" name="service" required><option value="">Choose one</option></select><span class="err" id="service-err"></span></div>
+        <div class="f"><label for="date">Preferred date <span class="opt">(optional)</span></label><input id="date" name="date" type="date"><span class="err" id="date-err"></span></div>
+        <div class="f"><label for="location">Location</label><input id="location" name="location" placeholder="City or address" required maxlength="200"><span class="err" id="location-err"></span></div>
+        <div class="f full"><label for="message">What should the footage show?</label><textarea id="message" name="message" required maxlength="4000"></textarea><span class="err" id="message-err"></span></div>
+        <div class="hp" aria-hidden="true"><label for="website">Website</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div>
+        <input type="hidden" name="t" id="t">
+        <div class="submit-row"><button class="btn" type="submit" id="sendBtn">Send request</button><p id="formMsg" role="status" aria-live="polite"></p></div>
+      </form>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span><span class="brandName"></span>. <span id="legalLine"></span> <a href="/">Back to the main site</a></span>
+    <span class="badge"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#2E6F95"/><path d="M7 12.5l3.2 3L17 8.5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Part 107 certified</span>
+  </div>
+</footer>
+
+<script>
+/* =====================================================
+   EDIT YOUR DETAILS HERE
+   ===================================================== */
+const CONFIG = {
+  brand: "Sita Suman Aerials",          // TODO: replace with the DBA name once it's chosen
+  legal: "A service of Sita Suman LLC",
+  area: "Central Florida",
+  pilot: "Saket Sharma",
+  email: "saket87@live.com",
+  api: "https://api.predix.vip",
+  // Add reels as you publish them, e.g. { title:"Lake Hollingsworth sunrise", youtubeId:"dQw4w9WgXcQ", kind:"Real estate" }
+  reels: [],
+  services: [
+    { id:"real-estate",  name:"Real estate & property listings", text:"Exterior orbits, neighborhood context and lot lines that make a listing stand out." },
+    { id:"events",       name:"Events & celebrations",           text:"Weddings, festivals and gatherings captured from a height no guest can reach." },
+    { id:"construction", name:"Construction progress",           text:"Repeatable flights from the same points so each visit lines up with the last." },
+    { id:"inspection",   name:"Roof & property inspection imagery", text:"Close, high-resolution stills of roofs, gutters and hard-to-reach spots, without a ladder." },
+    { id:"promo",        name:"Travel, tourism & business promo", text:"Establishing shots and fly-throughs for websites, ads and social posts." },
+  ],
+  gear: [
+    ["Aircraft", "DJI Mini 4 Pro"],
+    ["Video", "4K at 60 fps, HDR"],
+    ["Stills", "48 MP"],
+    ["Weight", "Under 249 g"],
+    ["Certification", "FAA Certified Remote Pilot, Part 107"],
+  ]
+};
+
+const $ = s => document.querySelector(s);
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- fill content ---------- */
+document.querySelectorAll('.brandName').forEach(n => n.textContent = CONFIG.brand);
+$('#legalLine').textContent = CONFIG.legal + '.';
+$('#pilotText').textContent = `I'm ${CONFIG.pilot}, an FAA certified remote pilot based in ${CONFIG.area}. I fly a compact DJI Mini 4 Pro, which gets cinematic 4K footage in places a larger drone can't go, and I plan every flight around the airspace, the light and what you need the footage to show.`;
+$('#spec').innerHTML = CONFIG.gear.map(([k,v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('');
+$('#service').insertAdjacentHTML('beforeend', CONFIG.services.map(s => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('') + '<option value="other">Something else</option>');
+
+/* legend symbols, map-style */
+const SYM = {
+  "real-estate": '<rect x="10" y="22" width="36" height="24" fill="#FBFCFA" stroke="#1D2B36" stroke-width="2.5"/><path d="M6 24 L28 8 L50 24" fill="none" stroke="#1D2B36" stroke-width="2.5" stroke-linejoin="round"/><rect x="24" y="32" width="8" height="14" fill="#2E6F95"/>',
+  "events": '<circle cx="28" cy="28" r="18" fill="none" stroke="#1D2B36" stroke-width="2.5" stroke-dasharray="4 4"/><circle cx="28" cy="28" r="7" fill="#E2613B"/>',
+  "construction": '<path d="M8 46 H48" stroke="#1D2B36" stroke-width="2.5"/><path d="M14 46 V18 H42 V46" fill="none" stroke="#1D2B36" stroke-width="2.5"/><path d="M14 30 H42 M14 38 H42 M28 18 V46" stroke="#C98A3B" stroke-width="2"/>',
+  "inspection": '<path d="M6 34 L28 14 L50 34" fill="none" stroke="#1D2B36" stroke-width="2.5" stroke-linejoin="round"/><circle cx="36" cy="38" r="9" fill="#FBFCFA" stroke="#2E6F95" stroke-width="2.5"/><path d="M42 44 L50 52" stroke="#2E6F95" stroke-width="3" stroke-linecap="round"/>',
+  "promo": '<path d="M6 40 Q18 30 28 36 T50 30" fill="none" stroke="#2E6F95" stroke-width="2.5"/><path d="M10 46 Q22 38 32 42 T50 38" fill="none" stroke="#6E8F5B" stroke-width="2.5"/><circle cx="40" cy="14" r="6" fill="#C98A3B"/>'
+};
+$('#legend').innerHTML = CONFIG.services.map(s => `<article><svg viewBox="0 0 56 56" aria-hidden="true">${SYM[s.id]||''}</svg><div><h3>${esc(s.name)}</h3><p>${esc(s.text)}</p></div></article>`).join('');
+
+/* ---------- reels ---------- */
+function terrainThumb(seed){
+  // a small slice of the same procedural terrain as the hero, so empty slots read as map tiles
+  const ox = 200 + seed*430, oy = 120 + seed*170, W = 320, H = 200, st = 8;
+  const nx = W/st+1, ny = H/st+1, f = [];
+  for(let j=0;j<ny;j++) for(let i=0;i<nx;i++) f.push(field(ox + i*st*2.2, oy + j*st*2.2));
+  let lake = '', lines = '';
+  for(let j=0;j<ny;j++) for(let i=0;i<nx;i++) if(f[j*nx+i] < LAKE+0.02) lake += `<rect x="${i*st-st/2}" y="${j*st-st/2}" width="${st+1}" height="${st+1}"/>`;
+  [0.4,0.46,0.52,0.58,0.64,0.7].forEach((lv,n) => {
+    let d = '';
+    for(let j=0;j<ny-1;j++) for(let i=0;i<nx-1;i++){
+      const v0=f[j*nx+i],v1=f[j*nx+i+1],v2=f[(j+1)*nx+i+1],v3=f[(j+1)*nx+i];
+      const c=(v0>lv?8:0)|(v1>lv?4:0)|(v2>lv?2:0)|(v3>lv?1:0); if(c===0||c===15) continue;
+      const x=i*st,y=j*st,l=(a,b,va,vb)=>a+(b-a)*((lv-va)/(vb-va));
+      const T=[l(x,x+st,v0,v1),y],Rr=[x+st,l(y,y+st,v1,v2)],B=[l(x,x+st,v3,v2),y+st],Lf=[x,l(y,y+st,v0,v3)];
+      const m={1:[[Lf,B]],2:[[B,Rr]],3:[[Lf,Rr]],4:[[T,Rr]],5:[[Lf,T],[B,Rr]],6:[[T,B]],7:[[Lf,T]],8:[[Lf,T]],9:[[T,B]],10:[[T,Rr],[Lf,B]],11:[[T,Rr]],12:[[Lf,Rr]],13:[[B,Rr]],14:[[Lf,B]]};
+      (m[c]||[]).forEach(([p,q]) => d += `M${p[0].toFixed(1)} ${p[1].toFixed(1)}L${q[0].toFixed(1)} ${q[1].toFixed(1)}`);
+    }
+    lines += `<path d="${d}" fill="none" stroke="#C98A3B" stroke-opacity="${n%3===0?.8:.45}" stroke-width="${n%3===0?1.5:1}" stroke-linecap="round"/>`;
+  });
+  const path = [[[30,170],[150,60],[290,110]],[[20,40],[170,150],[300,30]],[[40,120],[160,40],[280,170]]][seed%3];
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><filter id="soft${seed}" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="3.5"/></filter></defs><rect width="${W}" height="${H}" fill="#EEF3F0"/><g fill="#BFD9E6" filter="url(#soft${seed})">${lake}</g>${lines}<polyline points="${path.map(p=>p.join(',')).join(' ')}" fill="none" stroke="#E2613B" stroke-width="2" stroke-dasharray="6 6"/>${path.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="4" fill="#FBFCFA" stroke="#E2613B" stroke-width="2"/>`).join('')}</svg>`;
+}
+/* =====================================================
+   HERO: procedural topographic map + flight path
+   ===================================================== */
+const VW = 1600, VH = 1000;
+const cv = $('#terrain'), cx = cv.getContext('2d');
+
+// seeded value noise
+function rng(seed){ return () => (seed = (seed * 16807) % 2147483647) / 2147483647; }
+const R = rng(20261215), G = 64, grid = Array.from({length:G*G}, R);
+const sm = t => t*t*(3-2*t);
+function vnoise(x,y){
+  const xi = Math.floor(x), yi = Math.floor(y), xf = sm(x-xi), yf = sm(y-yi);
+  const g = (i,j) => grid[((j%G+G)%G)*G + ((i%G+G)%G)];
+  const a = g(xi,yi), b = g(xi+1,yi), c = g(xi,yi+1), d = g(xi+1,yi+1);
+  return a + (b-a)*xf + (c-a)*yf + (a-b-c+d)*xf*yf;
+}
+const field = (x,y) => vnoise(x/260, y/260)*0.62 + vnoise(x/120+9, y/120+3)*0.28 + vnoise(x/50+4, y/50+7)*0.10;
+
+// sample the field once in view coordinates
+const STEP = 16, NX = Math.ceil(VW/STEP)+1, NY = Math.ceil(VH/STEP)+1;
+const F = new Float32Array(NX*NY);
+for(let j=0;j<NY;j++) for(let i=0;i<NX;i++) F[j*NX+i] = field(i*STEP, j*STEP);
+
+// marching squares → line segments per level
+const LAKE = 0.34;
+const levels = []; for(let v=0.30; v<0.80; v+=0.032) levels.push(+v.toFixed(3));
+function contours(level){
+  const segs = [];
+  const lerp = (a,b,va,vb) => a + (b-a)*((level-va)/(vb-va));
+  for(let j=0;j<NY-1;j++) for(let i=0;i<NX-1;i++){
+    const v0=F[j*NX+i], v1=F[j*NX+i+1], v2=F[(j+1)*NX+i+1], v3=F[(j+1)*NX+i];
+    const c = (v0>level?8:0)|(v1>level?4:0)|(v2>level?2:0)|(v3>level?1:0);
+    if(c===0||c===15) continue;
+    const x=i*STEP, y=j*STEP;
+    const T=[lerp(x,x+STEP,v0,v1), y], Rr=[x+STEP, lerp(y,y+STEP,v1,v2)], B=[lerp(x,x+STEP,v3,v2), y+STEP], L=[x, lerp(y,y+STEP,v0,v3)];
+    const map = {1:[[L,B]],2:[[B,Rr]],3:[[L,Rr]],4:[[T,Rr]],5:[[L,T],[B,Rr]],6:[[T,B]],7:[[L,T]],8:[[L,T]],9:[[T,B]],10:[[T,Rr],[L,B]],11:[[T,Rr]],12:[[L,Rr]],13:[[B,Rr]],14:[[L,B]]};
+    (map[c]||[]).forEach(s => segs.push(s));
+  }
+  return segs;
+}
+const contourSets = levels.map(l => ({l, segs: contours(l)}));
+
+// lake mask at low resolution, scaled up for soft shorelines
+const lakeCanvas = document.createElement('canvas'); lakeCanvas.width = NX; lakeCanvas.height = NY;
+(() => {
+  const lc = lakeCanvas.getContext('2d'), img = lc.createImageData(NX, NY);
+  for(let k=0;k<NX*NY;k++){
+    const deep = F[k] < LAKE, a = deep ? Math.min(1, (LAKE - F[k]) * 14 + 0.55) : 0;
+    img.data[k*4] = 191; img.data[k*4+1] = 217; img.data[k*4+2] = 230; img.data[k*4+3] = a*255;
+  }
+  lc.putImageData(img, 0, 0);
+})();
+
+function drawTerrain(){
+  const r = cv.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio||1);
+  cv.width = r.width*dpr; cv.height = r.height*dpr;
+  const s = Math.max(r.width/VW, r.height/VH), ox = (r.width - VW*s)/2, oy = (r.height - VH*s)/2;
+  cx.setTransform(dpr*s, 0, 0, dpr*s, dpr*ox, dpr*oy);
+  cx.fillStyle = '#F3F6F4'; cx.fillRect(0,0,VW,VH);
+  // sawgrass tint on high ground
+  const hg = cx.createRadialGradient(VW*0.78, VH*0.3, 40, VW*0.78, VH*0.3, 700);
+  hg.addColorStop(0,'rgba(110,143,91,.16)'); hg.addColorStop(1,'rgba(110,143,91,0)');
+  cx.fillStyle = hg; cx.fillRect(0,0,VW,VH);
+  // lakes
+  cx.imageSmoothingEnabled = true; cx.imageSmoothingQuality = 'high';
+  cx.drawImage(lakeCanvas, 0, 0, NX*STEP, NY*STEP);
+  // survey grid
+  cx.strokeStyle = 'rgba(46,111,149,.10)'; cx.lineWidth = 1;
+  cx.beginPath(); for(let x=0;x<=VW;x+=100){ cx.moveTo(x,0); cx.lineTo(x,VH); } for(let y=0;y<=VH;y+=100){ cx.moveTo(0,y); cx.lineTo(VW,y); } cx.stroke();
+  // contours, every fifth one heavier (index contour)
+  contourSets.forEach(({l, segs}, n) => {
+    const index = n % 5 === 0;
+    cx.strokeStyle = l < LAKE + 0.01 ? 'rgba(46,111,149,.55)' : (index ? 'rgba(201,138,59,.75)' : 'rgba(201,138,59,.38)');
+    cx.lineWidth = index ? 1.6 : 1;
+    cx.beginPath(); segs.forEach(([a,b]) => { cx.moveTo(a[0],a[1]); cx.lineTo(b[0],b[1]); }); cx.stroke();
+  });
+}
+drawTerrain();
+let rT; addEventListener('resize', () => { clearTimeout(rT); rT = setTimeout(drawTerrain, 120); });
+
+// flight path: a survey pass that crosses the lakes on the open right side of the map
+const pts = [[1660,880],[1340,760],[1180,560],[1320,380],[1060,250],[900,420],[980,640],[1240,640],[1450,300],[1560,140]];
+function smoothPath(p){
+  let d = `M${p[0][0]} ${p[0][1]}`;
+  for(let i=0;i<p.length-1;i++){
+    const p0 = p[i-1]||p[i], p1 = p[i], p2 = p[i+1], p3 = p[i+2]||p2;
+    d += ` C${p1[0]+(p2[0]-p0[0])/6} ${p1[1]+(p2[1]-p0[1])/6}, ${p2[0]-(p3[0]-p1[0])/6} ${p2[1]-(p3[1]-p1[1])/6}, ${p2[0]} ${p2[1]}`;
+  }
+  return d;
+}
+const route = $('#route'); route.setAttribute('d', smoothPath(pts));
+$('#waypoints').innerHTML = pts.slice(1,-1).map(([x,y]) => `<circle cx="${x}" cy="${y}" r="6" fill="#FBFCFA" stroke="#E2613B" stroke-width="2.5"/>`).join('');
+const L = route.getTotalLength(), drone = $('#drone'), altEl = $('#alt'), spdEl = $('#spd');
+route.style.strokeDasharray = `${L} ${L}`;
+
+function place(t){
+  const d = L*t, p = route.getPointAtLength(d), q = route.getPointAtLength(Math.min(L, d+2));
+  const ang = Math.atan2(q.y-p.y, q.x-p.x)*180/Math.PI + 90;
+  route.style.strokeDashoffset = L - d;
+  drone.setAttribute('transform', `translate(${p.x} ${p.y}) rotate(${ang})`);
+  altEl.textContent = Math.round(Math.min(1, t*5) * 380 + Math.sin(t*20)*8);
+  spdEl.textContent = t >= 1 ? 0 : Math.round(18 + Math.sin(t*12)*6);
+}
+if(reduce){ place(1); altEl.textContent = 380; }
+else{
+  const DUR = 14000; let start = null;
+  function tick(now){
+    if(start === null) start = now;
+    const t = Math.min(1, (now - start)/DUR), e = t<.5 ? 2*t*t : 1-Math.pow(-2*t+2,2)/2;
+    place(e);
+    if(t < 1) requestAnimationFrame(tick);
+    else { altEl.textContent = 380; spdEl.textContent = 0; }
+  }
+  requestAnimationFrame(tick);
+}
+
+if(CONFIG.reels.length){
+  $('#reelsLede').textContent = 'Recent flights. Tap a reel to play it.';
+  $('#reelGrid').innerHTML = CONFIG.reels.map((r,i) => `<div class="reel" data-id="${esc(r.youtubeId)}"><button aria-label="Play ${esc(r.title)}"><img alt="" loading="lazy" src="https://i.ytimg.com/vi/${encodeURIComponent(r.youtubeId)}/hqdefault.jpg"><span class="play"><svg width="22" height="24" viewBox="0 0 22 24"><path d="M2 2 L20 12 L2 22Z" fill="#fff"/></svg></span><span class="cap">${esc(r.title)}${r.kind?` · ${esc(r.kind)}`:''}</span></button></div>`).join('');
+  document.querySelectorAll('.reel button').forEach(b => b.onclick = () => {
+    const box = b.parentElement, id = box.dataset.id;
+    box.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1&rel=0" title="${esc(b.getAttribute('aria-label').replace('Play ',''))}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
+  });
+} else {
+  $('#reelsLede').textContent = 'The first reels are being edited now. In the meantime, request a quote and I can share sample clips by email.';
+  const kinds = ["Real estate", "Lakefront", "Events"];
+  $('#reelGrid').innerHTML = kinds.map((k,i) => `<div class="reel pending">${terrainThumb(i+1)}<div class="cap"><b>${k}</b>Reel coming soon</div></div>`).join('');
+}
+
+/* =====================================================
+   QUOTE FORM
+   ===================================================== */
+const form = $('#quote'), msg = $('#formMsg'), btn = $('#sendBtn');
+$('#t').value = Date.now();
+const today = new Date(); today.setMinutes(today.getMinutes() - today.getTimezoneOffset());
+$('#date').min = today.toISOString().slice(0,10);
+
+const rules = {
+  name: v => v.trim().length >= 2 || 'Enter your name.',
+  email: v => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()) || 'Enter an email address like name@example.com.',
+  phone: v => !v.trim() || /^[0-9+().\-\s]{7,}$/.test(v.trim()) || 'Enter a phone number with at least 7 digits, or leave it blank.',
+  service: v => !!v || 'Choose the kind of shoot you need.',
+  date: v => !v || v >= $('#date').min || 'Choose a date from today onward.',
+  location: v => v.trim().length >= 2 || 'Enter the city or address of the shoot.',
+  message: v => v.trim().length >= 10 || 'Describe what you need in a sentence or two.',
+};
+function check(name){
+  const el = form.elements[name], ok = rules[name](el.value);
+  const err = $('#' + name + '-err');
+  if(ok === true){ el.removeAttribute('aria-invalid'); el.removeAttribute('aria-describedby'); err.textContent = ''; return true; }
+  el.setAttribute('aria-invalid','true'); el.setAttribute('aria-describedby', name + '-err'); err.textContent = ok; return false;
+}
+Object.keys(rules).forEach(n => form.elements[n].addEventListener('blur', () => { if(form.elements[n].value || form.elements[n].hasAttribute('aria-invalid')) check(n); }));
+
+form.addEventListener('submit', async e => {
+  e.preventDefault();
+  msg.textContent = '';
+  const bad = Object.keys(rules).filter(n => !check(n));
+  if(bad.length){ form.elements[bad[0]].focus(); msg.textContent = 'Check the highlighted fields.'; return; }
+  const data = Object.fromEntries(new FormData(form).entries());
+  data.t = Number(data.t);
+  btn.disabled = true; btn.textContent = 'Sending…';
+  try{
+    const res = await fetch(`${CONFIG.api}/fly/inquiry`, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(data) });
+    if(res.ok){
+      $('#formWrap').innerHTML = `<div class="done" tabindex="-1" id="doneBox"><h3>Request sent</h3><p>Thanks, ${esc(data.name.trim().split(' ')[0])}. I'll reply to ${esc(data.email.trim())} soon with questions and a quote.</p></div>`;
+      $('#doneBox').focus();
+      return;
+    }
+    if(res.status === 429) msg.textContent = 'Too many requests. Try again in a few minutes.';
+    else throw new Error(res.status);
+  }catch(err){
+    const body = encodeURIComponent(`Service: ${data.service}\nDate: ${data.date||'flexible'}\nLocation: ${data.location}\n\n${data.message}`);
+    msg.innerHTML = `The request didn't go through. Email me instead at <a href="mailto:${CONFIG.email}?subject=${encodeURIComponent('Drone quote request')}&body=${body}">${CONFIG.email}</a>.`;
+  }
+  btn.disabled = false; btn.textContent = 'Send request';
+});
+</script>
+</body>
+</html>

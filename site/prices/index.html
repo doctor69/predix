@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grocery price log</title>
+<meta name="description" content="A running log of grocery prices from real receipts, to see what's getting more expensive.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;1,6..96,400&family=Karla:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#26304D;--ink-soft:#56607C;--muted:#8A93A8;--paper:#FBFCFE;--line:#DCE6EF;--grid:#EDF2F6;--bar:#2F7F86;--bar-hi:#1F5E66;--up:#B5364A;--down:#2E7D4F;--display:'Bodoni Moda',Georgia,serif;--body:'Karla',system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.55}
+a{color:var(--bar-hi)}
+:focus-visible{outline:3px solid #C8374F;outline-offset:2px;border-radius:4px}
+.wrap{max-width:980px;margin:0 auto;padding:48px 20px 80px}
+h1{font-family:var(--display);font-style:italic;font-weight:400;font-size:clamp(2.6rem,7vw,4.2rem);line-height:1;margin:0 0 .3em}
+.lede{color:var(--ink-soft);max-width:60ch;margin:0 0 28px}
+.meta{display:flex;gap:28px;flex-wrap:wrap;margin:0 0 28px;padding:16px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.meta div{display:flex;align-items:baseline;gap:8px}
+.meta b{font-family:var(--display);font-style:italic;font-weight:400;font-size:1.7rem}
+.meta span{color:var(--ink-soft);font-size:.95rem}
+.controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.controls label{font-size:.92rem;color:var(--ink-soft);display:flex;gap:8px;align-items:center}
+select,input{font:inherit;color:var(--ink);border:1px solid #C9D6E2;border-radius:10px;padding:.4em .6em;background:#fff}
+.seg{display:inline-flex;border:1px solid #C9D6E2;border-radius:999px;overflow:hidden}
+.seg button{font:500 .92rem var(--body);border:0;background:#fff;padding:.45em 1em;cursor:pointer;color:var(--ink)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.chart{position:relative;background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 16px 8px}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.chart text{font-family:var(--body);fill:var(--ink-soft);font-size:13px}
+.chart .name{fill:var(--ink);font-size:13.5px}
+.chart .val{fill:var(--ink);font-size:12.5px;font-weight:700}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:#fff;font-size:.88rem;padding:8px 10px;border-radius:10px;opacity:0;transition:opacity .12s;max-width:240px;z-index:2}
+.tip b{display:block}
+table{width:100%;border-collapse:collapse;font-size:.95rem;background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--grid)}
+th{color:var(--ink-soft);font-weight:700;cursor:pointer;white-space:nowrap}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.chg.up{color:var(--up);font-weight:700}.chg.down{color:var(--down);font-weight:700}
+details{margin-top:28px}
+summary{cursor:pointer;font-family:var(--display);font-style:italic;font-size:1.4rem}
+.note{color:var(--muted);font-size:.9rem;margin-top:18px}
+@media (max-width:600px){.meta{gap:14px}th,td{padding:8px 10px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <p><a href="/">← Back to the garden</a></p>
+  <h1>Grocery price log</h1>
+  <p class="lede">Prices from real receipts, logged as they come in. Each new receipt adds a point in time, so this page shows which everyday items are getting more expensive.</p>
+  <div class="meta" id="meta"></div>
+
+  <div class="controls">
+    <label>Receipt <select id="receipt"></select></label>
+    <div class="seg" role="group" aria-label="Sort">
+      <button type="button" data-sort="price" aria-pressed="true">By price</button>
+      <button type="button" data-sort="name" aria-pressed="false">A to Z</button>
+    </div>
+  </div>
+  <div class="chart" id="chart"><div class="tip" id="tip" role="status"></div></div>
+  <p class="note" id="histNote"></p>
+
+  <details open>
+    <summary>All prices as a table</summary>
+    <div style="overflow-x:auto;margin-top:12px"><table id="table"></table></div>
+  </details>
+  <p class="note">Unit prices, before tax. Quantity is how many were bought on that receipt. Item names are cleaned up from receipt abbreviations.</p>
+</main>
+
+<script>
+/* =====================================================
+   ADD RECEIPTS HERE (newest last). Prices are per unit.
+   ===================================================== */
+const RECEIPTS = [
+  { date: '2026-10-25', store: 'Aldi', place: 'Central Florida', total: 95.32, items: [
+    ['Large eggs (dozen)', 1.66, 2], ['Keto-friendly bread', 4.49, 2], ['Pepitas (pumpkin seeds)', 2.39, 2],
+    ['Heavy whipping cream, 32 oz', 4.59, 1], ['Ricotta cheese', 2.49, 1], ['Premium hot sauce', 1.19, 2],
+    ['Zero net carb item', 3.49, 1], ['Cream cheese', 2.29, 1], ['Applewood smoked Gruyère, 8 oz', 3.99, 2],
+    ['Beef vegetable stock', 1.69, 1], ['Mascarpone', 3.75, 1], ['Salted caramel cream cheese spread, 8 oz', 1.99, 1],
+    ['Cantina salsa', 2.49, 1], ['Pepper assortment', 2.49, 1], ['Manzanilla olives', 2.29, 1],
+    ['Indian simmer sauce', 3.99, 2], ['Flat leaf spinach', 1.89, 2], ['Avocado oil', 7.79, 1],
+    ['Red onions', 2.19, 1], ['Avocados, bagged', 3.15, 1], ['White mushrooms', 1.49, 2],
+    ['Mango (each)', 1.09, 3], ['Whole milk', 2.91, 1], ['Cauliflower', 2.89, 1], ['Pomegranate', 1.69, 2],
+  ]},
+];
+
+const $ = s => document.querySelector(s);
+const usd = n => '$' + n.toFixed(2);
+const fmtDate = d => new Date(d + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+let sortBy = 'price';
+
+// price history per item across receipts
+const history = {};
+RECEIPTS.forEach(r => r.items.forEach(([name, price]) => { (history[name] ||= []).push({ date: r.date, price }); }));
+const prevPrice = (name, date) => { const h = (history[name] || []).filter(p => p.date < date); return h.length ? h[h.length - 1].price : null; };
+
+$('#receipt').innerHTML = RECEIPTS.map((r, i) => `<option value="${i}">${fmtDate(r.date)} · ${r.store}</option>`).reverse().join('');
+$('#receipt').addEventListener('change', render);
+document.querySelectorAll('[data-sort]').forEach(b => b.addEventListener('click', () => {
+  sortBy = b.dataset.sort; document.querySelectorAll('[data-sort]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); render();
+}));
+
+function render() {
+  const r = RECEIPTS[+$('#receipt').value];
+  const items = r.items.map(([name, price, qty]) => ({ name, price, qty, prev: prevPrice(name, r.date) }));
+  items.sort(sortBy === 'price' ? (a, b) => b.price - a.price : (a, b) => a.name.localeCompare(b.name));
+  const count = items.reduce((s, i) => s + i.qty, 0);
+  const changed = items.filter(i => i.prev !== null && i.prev !== i.price);
+  $('#meta').innerHTML = [
+    [RECEIPTS.length, RECEIPTS.length === 1 ? 'receipt logged' : 'receipts logged'],
+    [usd(r.total), 'total on this receipt'],
+    [count, 'items bought'],
+    [Object.keys(history).length, 'different products tracked'],
+  ].map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join('');
+  $('#histNote').textContent = RECEIPTS.length > 1
+    ? `${changed.length} item${changed.length === 1 ? '' : 's'} changed price since the previous receipt.`
+    : 'One receipt so far. Price changes appear here once the same items show up on a later receipt.';
+
+  // horizontal bar chart (one series, so one color and no legend)
+  const chartEl = $('#chart');
+  const W = Math.max(320, Math.min(900, chartEl.clientWidth - 32)), rowH = 26, top = 8, right = 58;
+  const left = Math.round(Math.min(290, W * 0.46)), maxChars = Math.floor((left - 14) / 7.2), H = top + items.length * rowH + 28;
+  const short = n => n.length > maxChars ? n.slice(0, maxChars - 1) + '…' : n;
+  const max = Math.ceil(Math.max(...items.map(i => i.price)) / 2) * 2;
+  const x = v => left + (v / max) * (W - left - right);
+  const step = W < 560 ? 4 : 2; const ticks = Array.from({ length: Math.floor(max / step) + 1 }, (_, i) => i * step);
+  let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Unit price per item on the ${fmtDate(r.date)} receipt">`;
+  ticks.forEach(t => { svg += `<line x1="${x(t)}" x2="${x(t)}" y1="${top}" y2="${H - 24}" stroke="${t ? '#EDF2F6' : '#C9D6E2'}"/><text x="${x(t)}" y="${H - 6}" text-anchor="middle">$${t}</text>`; });
+  items.forEach((it, i) => {
+    const y = top + i * rowH, w = Math.max(2, x(it.price) - x(0));
+    svg += `<g class="row" data-i="${i}" tabindex="0">
+      <rect x="0" y="${y}" width="${W}" height="${rowH}" fill="transparent"/>
+      <text class="name" x="${left - 12}" y="${y + rowH / 2 + 4.5}" text-anchor="end">${short(it.name)}</text>
+      <path d="M${x(0)},${y + 6} h${w - 4} a4,4 0 0 1 4,4 v${rowH - 20} a4,4 0 0 1 -4,4 h${-(w - 4)} z" fill="var(--bar)"/>
+      <text class="val" x="${x(it.price) + 8}" y="${y + rowH / 2 + 4.5}">${usd(it.price)}</text>
+    </g>`;
+  });
+  svg += '</svg>';
+  const chart = $('#chart'); const tip = $('#tip');
+  chart.innerHTML = svg; chart.appendChild(tip);
+  chart.querySelectorAll('.row').forEach(g => {
+    const it = items[+g.dataset.i];
+    const show = (cx, cy) => {
+      const h = history[it.name];
+      tip.innerHTML = `<b>${it.name}</b>${usd(it.price)} each × ${it.qty}` +
+        (it.prev !== null ? `<br>Before: ${usd(it.prev)} (${it.price >= it.prev ? '+' : ''}${(((it.price - it.prev) / it.prev) * 100).toFixed(0)}%)` : '') +
+        (h.length > 1 ? `<br>Seen on ${h.length} receipts` : '');
+      const box = chart.getBoundingClientRect();
+      tip.style.left = Math.min(box.width - 250, Math.max(8, cx - box.left + 14)) + 'px';
+      tip.style.top = (cy - box.top - 10) + 'px'; tip.style.opacity = 1;
+      g.querySelector('path').setAttribute('fill', 'var(--bar-hi)');
+    };
+    const hide = () => { tip.style.opacity = 0; g.querySelector('path').setAttribute('fill', 'var(--bar)'); };
+    g.addEventListener('mousemove', e => show(e.clientX, e.clientY));
+    g.addEventListener('mouseleave', hide);
+    g.addEventListener('focus', () => { const b = g.getBoundingClientRect(); show(b.left + b.width * 0.5, b.top); });
+    g.addEventListener('blur', hide);
+  });
+
+  // table
+  $('#table').innerHTML = `<thead><tr><th>Item</th><th class="n">Unit price</th><th class="n">Qty</th><th class="n">Change</th></tr></thead><tbody>` +
+    items.map(it => {
+      const ch = it.prev === null ? '<span style="color:var(--muted)">first seen</span>'
+        : it.price === it.prev ? 'same' : `<span class="chg ${it.price > it.prev ? 'up' : 'down'}">${it.price > it.prev ? '+' : '−'}${usd(Math.abs(it.price - it.prev))}</span>`;
+      return `<tr><td>${it.name}</td><td class="n">${usd(it.price)}</td><td class="n">${it.qty}</td><td class="n">${ch}</td></tr>`;
+    }).join('') + '</tbody>';
+}
+render();
+let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(render, 150); });
+</script>
+</body>
+</html>

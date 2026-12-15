@@ -1,0 +1,416 @@
+/* Lantern — private dashboards. All data comes from the vault API behind a passkey session. */
+(() => {
+  'use strict';
+  const API = ''; // same origin: the vault only accepts requests from the page it serves
+  const WA = window.SimpleWebAuthnBrowser;
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+  const money = (n) => (Number.isFinite(+n) && n !== '' && n !== null ? (+n).toLocaleString('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 2 }) : '—');
+  const when = (ts) => (ts ? new Date(ts).toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' }) : '—');
+  const day = (d) => (d ? new Date(d.length === 10 ? d + 'T12:00:00' : d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '—');
+
+  /* ---------- API ---------- */
+  async function api(path, { method = 'GET', body } = {}) {
+    const res = await fetch(API + path, {
+      method,
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json', 'X-Vault': '1' },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
+    let data = {};
+    try { data = await res.json(); } catch { /* empty */ }
+    if (res.status === 401 && !path.startsWith('/vault/me')) { showGate('Your session ended. Sign in again.'); throw new Error('signed out'); }
+    if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`);
+    return data;
+  }
+
+  let toastT;
+  function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 3200); }
+  function gateMsg(msg, err = true) { const m = $('#gateMsg'); m.textContent = msg || ''; m.classList.toggle('err', err); }
+  async function busy(btn, fn) { btn.disabled = true; try { return await fn(); } finally { btn.disabled = false; } }
+
+  /* ---------- gate ---------- */
+  function showGate(msg) {
+    document.body.classList.remove('in');
+    $('#app').hidden = true; $('#gate').hidden = false;
+    boot(msg);
+  }
+
+  async function boot(msg) {
+    let me;
+    try { me = await api('/vault/me'); } catch { gateMsg('Cannot reach the vault right now. Check your connection.'); $('#gate').hidden = false; return; }
+    if (me.authed) return enterApp(me.via);
+    $('#gate').hidden = false;
+    $('#loginPanel').hidden = me.setupOpen; $('#setupPanel').hidden = !me.setupOpen;
+    $('#gateSub').textContent = me.setupOpen ? 'Set up your passkey.' : 'Private. Sign in with your passkey.';
+    gateMsg(msg || '', false);
+    if (!WA || !WA.browserSupportsWebAuthn()) gateMsg('This browser does not support passkeys. Use a recovery code or another browser.');
+  }
+
+  $('#loginBtn').addEventListener('click', (e) => busy(e.currentTarget, async () => {
+    gateMsg('');
+    try {
+      const { cid, options } = await api('/vault/login/options', { method: 'POST', body: {} });
+      const response = await WA.startAuthentication({ optionsJSON: options });
+      await api('/vault/login/verify', { method: 'POST', body: { cid, response } });
+      enterApp('passkey');
+    } catch (err) { gateMsg(err.name === 'NotAllowedError' ? 'Sign-in was cancelled.' : err.message); }
+  }));
+
+  $('#recoverForm').addEventListener('submit', (e) => { e.preventDefault(); busy(e.submitter || $('#recoverForm button'), async () => {
+    try {
+      await api('/vault/recover', { method: 'POST', body: { code: $('#recoverCode').value } });
+      $('#recoverCode').value = '';
+      await enterApp('recovery');
+    } catch (err) { gateMsg(err.message); }
+  }); });
+
+  $('#setupForm').addEventListener('submit', (e) => { e.preventDefault(); busy(e.submitter || $('#setupForm button'), async () => {
+    gateMsg('');
+    const code = $('#setupCode').value.trim();
+    try {
+      const { cid, options } = await api('/vault/setup/options', { method: 'POST', body: { code } });
+      const response = await WA.startRegistration({ optionsJSON: options });
+      const out = await api('/vault/setup/verify', { method: 'POST', body: { code, cid, response, name: $('#setupName').value } });
+      $('#setupCode').value = '';
+      showCodes(out.recoveryCodes, () => enterApp('passkey'));
+    } catch (err) { gateMsg(err.name === 'NotAllowedError' ? 'Passkey creation was cancelled.' : err.message); }
+  }); });
+
+  function showCodes(codes, done) {
+    $('#gate').hidden = false; $('#app').hidden = true; document.body.classList.remove('in');
+    $('#loginPanel').hidden = true; $('#setupPanel').hidden = true; $('#codesPanel').hidden = false;
+    $('#codesList').innerHTML = codes.map((c) => `<li>${esc(c)}</li>`).join('');
+    const text = `Lantern recovery codes (each works once)\n${new Date().toDateString()}\n\n${codes.join('\n')}\n`;
+    $('#codesCopy').onclick = async () => { try { await navigator.clipboard.writeText(text); toast('Copied.'); } catch { toast('Copy failed. Select the codes and copy them.'); } };
+    $('#codesDownload').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'text/plain' })); a.download = 'lantern-recovery-codes.txt'; a.click(); URL.revokeObjectURL(a.href); };
+    $('#codesDone').onclick = () => { $('#codesPanel').hidden = true; $('#codesList').innerHTML = ''; done(); };
+  }
+
+  $('#logoutBtn').addEventListener('click', async () => { try { await api('/vault/logout', { method: 'POST', body: {} }); } catch { /* ignore */ } showGate('Signed out.'); });
+
+  /* ---------- app shell ---------- */
+  let recoveryMode = false;
+  async function enterApp(via) {
+    $('#gate').hidden = true; $('#app').hidden = false; document.body.classList.add('in');
+    gateMsg('');
+    recoveryMode = via === 'recovery';
+    $$('.tabs [role=tab]').forEach((b) => { b.hidden = recoveryMode && b.dataset.tab !== 'security'; });
+    $$('#tab-security .box').forEach((b) => { b.hidden = recoveryMode && !b.contains($('#pkList')); });
+    if (recoveryMode) {
+      selectTab('security');
+      toast('Signed in with a recovery code for 30 minutes. Add a new passkey, then sign in with it.');
+      return;
+    }
+    await Promise.allSettled([loadJobs(), loadMoney(), loadInquiries()]);
+    selectTab(sessionStorageGet('tab') || 'jobs');
+  }
+  function sessionStorageGet(k) { try { return sessionStorage.getItem(k); } catch { return null; } }
+  function sessionStorageSet(k, v) { try { sessionStorage.setItem(k, v); } catch { /* ignore */ } }
+
+  function selectTab(name) {
+    $$('.tabs [role=tab]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === name)));
+    $$('.tab').forEach((t) => { t.hidden = t.id !== `tab-${name}`; });
+    sessionStorageSet('tab', name);
+    if (name === 'security') loadSecurity();
+  }
+  $$('.tabs [role=tab]').forEach((b) => b.addEventListener('click', () => selectTab(b.dataset.tab)));
+
+  /* ---------- generic editor ---------- */
+  function openEditor({ title, fields, data = {}, onSave, onDelete }) {
+    $('#editorTitle').textContent = title;
+    const host = $('#editorFields'); host.innerHTML = '';
+    for (const row of fields) {
+      const wrap = document.createElement('div');
+      if (Array.isArray(row)) wrap.className = 'two';
+      for (const f of Array.isArray(row) ? row : [row]) {
+        const label = document.createElement('label');
+        label.append(f.label);
+        let input;
+        if (f.type === 'select') {
+          input = document.createElement('select');
+          for (const [v, t] of f.options) { const o = document.createElement('option'); o.value = v; o.textContent = t; input.append(o); }
+        } else if (f.type === 'textarea') {
+          input = document.createElement('textarea');
+        } else {
+          input = document.createElement('input'); input.type = f.type || 'text';
+          if (f.step) input.step = f.step;
+        }
+        input.name = f.name;
+        if (f.required) input.required = true;
+        input.value = data[f.name] ?? f.default ?? '';
+        label.append(input); wrap.append(label);
+      }
+      host.append(wrap);
+    }
+    $('#editorDelete').hidden = !onDelete;
+    $('#editorDelete').onclick = async () => { if (confirmDelete()) { $('#editor').close(); await onDelete(); } };
+    const form = $('#editorForm');
+    form.onsubmit = async (e) => {
+      if (e.submitter?.value !== 'save') return;
+      e.preventDefault();
+      if (!form.reportValidity()) return;
+      const out = {};
+      for (const el of $$('[name]', host)) out[el.name] = el.type === 'number' ? (el.value === '' ? '' : +el.value) : el.value.trim();
+      try { await onSave(out); $('#editor').close(); } catch (err) { toast(err.message); }
+    };
+    $('#editor').showModal();
+  }
+  function confirmDelete() { return window.confirm('Delete this item? This cannot be undone.'); }
+
+  /* ---------- JOBS ---------- */
+  const JOB_STATUSES = [['saved', 'Saved'], ['applied', 'Applied'], ['screening', 'Screening'], ['interviewing', 'Interviewing'], ['offer', 'Offer'], ['rejected', 'Rejected'], ['withdrawn', 'Withdrawn']];
+  const JOB_FIELDS = [
+    [{ name: 'company', label: 'Company', required: true }, { name: 'role', label: 'Role', required: true }],
+    [{ name: 'status', label: 'Status', type: 'select', options: JOB_STATUSES, default: 'applied' }, { name: 'appliedOn', label: 'Applied on', type: 'date' }],
+    [{ name: 'source', label: 'Source', default: '' }, { name: 'location', label: 'Location' }],
+    [{ name: 'salary', label: 'Salary range' }, { name: 'url', label: 'Posting link', type: 'url' }],
+    { name: 'notes', label: 'Notes', type: 'textarea' },
+  ];
+  let jobs = [], jobFilter = 'all';
+
+  async function loadJobs() { jobs = (await api('/vault/records?kind=job')).records.filter((r) => r.data); renderJobs(); }
+
+  function renderJobs() {
+    const q = $('#jobSearch').value.trim().toLowerCase();
+    const counts = Object.fromEntries(JOB_STATUSES.map(([k]) => [k, 0]));
+    jobs.forEach((j) => { counts[j.data.status] = (counts[j.data.status] || 0) + 1; });
+    $('#jobPipeline').innerHTML = [['all', 'All', jobs.length], ...JOB_STATUSES.map(([k, t]) => [k, t, counts[k] || 0])]
+      .map(([k, t, n]) => `<button type="button" data-f="${k}" aria-pressed="${jobFilter === k}"><b>${n}</b>${esc(t)}</button>`).join('');
+    $$('#jobPipeline button').forEach((b) => b.addEventListener('click', () => { jobFilter = b.dataset.f; renderJobs(); }));
+    const rows = jobs
+      .filter((j) => jobFilter === 'all' || j.data.status === jobFilter)
+      .filter((j) => !q || [j.data.company, j.data.role, j.data.notes, j.data.source].join(' ').toLowerCase().includes(q))
+      .sort((a, b) => String(b.data.appliedOn || '').localeCompare(String(a.data.appliedOn || '')) || b.updatedAt - a.updatedAt);
+    $('#jobTable tbody').innerHTML = rows.map((j) => `
+      <tr data-id="${esc(j.id)}">
+        <td><strong>${esc(j.data.company)}</strong>${j.data.location ? `<div class="sub">${esc(j.data.location)}</div>` : ''}</td>
+        <td>${esc(j.data.role)}</td>
+        <td><select data-status aria-label="Status">${JOB_STATUSES.map(([k, t]) => `<option value="${k}"${k === j.data.status ? ' selected' : ''}>${t}</option>`).join('')}</select></td>
+        <td>${esc(day(j.data.appliedOn))}</td>
+        <td>${esc(j.data.source || '')}</td>
+        <td>${/^https?:\/\//.test(j.data.url || '') ? `<a href="${esc(j.data.url)}" target="_blank" rel="noopener noreferrer">Posting</a>` : ''}</td>
+      </tr>`).join('');
+    $('#jobEmpty').hidden = jobs.length > 0;
+    $('#jobTable').closest('.tablewrap').hidden = jobs.length === 0;
+    $$('#jobTable tbody tr').forEach((tr) => {
+      const job = jobs.find((x) => x.id === tr.dataset.id);
+      tr.addEventListener('click', (e) => { if (e.target.closest('select,a')) return; editJob(job); });
+      tr.querySelector('[data-status]').addEventListener('change', async (e) => {
+        try { await api(`/vault/records/${encodeURIComponent(job.id)}`, { method: 'PUT', body: { data: { ...job.data, status: e.target.value } } }); job.data.status = e.target.value; renderJobs(); toast('Status updated.'); }
+        catch (err) { toast(err.message); }
+      });
+    });
+  }
+  $('#jobSearch').addEventListener('input', renderJobs);
+  function editJob(job) {
+    openEditor({
+      title: job ? 'Edit job' : 'Add job', fields: JOB_FIELDS,
+      data: job ? job.data : { appliedOn: new Date().toISOString().slice(0, 10), status: 'applied' },
+      onSave: async (d) => {
+        if (job) await api(`/vault/records/${encodeURIComponent(job.id)}`, { method: 'PUT', body: { data: d } });
+        else await api('/vault/records', { method: 'POST', body: { kind: 'job', data: d } });
+        await loadJobs(); toast('Saved.');
+      },
+      onDelete: job ? async () => { await api(`/vault/records/${encodeURIComponent(job.id)}`, { method: 'DELETE' }); await loadJobs(); toast('Deleted.'); } : null,
+    });
+  }
+  $('#jobAdd').addEventListener('click', () => editJob(null));
+
+  /* ---------- MONEY ---------- */
+  const MONEY_TYPES = [['loan', 'Secured loan (car, van, home)'], ['debt', 'Debt (card, personal loan, judgment)'], ['asset', 'Asset or account'], ['income', 'Monthly income'], ['expense', 'Monthly expense'], ['event', 'Timeline event']];
+  const MONEY_FIELDS = [
+    [{ name: 'type', label: 'Type', type: 'select', options: MONEY_TYPES }, { name: 'name', label: 'Name', required: true }],
+    [{ name: 'amount', label: 'Balance / value / monthly amount', type: 'number', step: '0.01' }, { name: 'asOf', label: 'As of', type: 'date' }],
+    [{ name: 'rate', label: 'Interest rate % (APR)', type: 'number', step: '0.001' }, { name: 'payment', label: 'Monthly payment', type: 'number', step: '0.01' }],
+    [{ name: 'lender', label: 'Lender / institution' }, { name: 'status', label: 'Status' }],
+    { name: 'notes', label: 'Notes', type: 'textarea' },
+  ];
+  let moneyItems = [];
+
+  async function loadMoney() { moneyItems = (await api('/vault/records?kind=finance')).records.filter((r) => r.data); renderMoney(); }
+
+  /** Months to pay off and total interest at a fixed payment; null if the payment never covers interest. */
+  function payoff(balance, aprPct, payment) {
+    const B = +balance, r = +aprPct / 1200, P = +payment;
+    if (!(B > 0) || !(P > 0)) return null;
+    if (!(r > 0)) return { months: Math.ceil(B / P), interest: 0 };
+    if (P <= B * r) return null;
+    const n = -Math.log(1 - (r * B) / P) / Math.log(1 + r);
+    return { months: Math.ceil(n), interest: Math.max(0, P * n - B) };
+  }
+  const yrs = (m) => (m >= 12 ? `${Math.floor(m / 12)} yr ${m % 12} mo` : `${m} mo`);
+
+  function renderMoney() {
+    const by = (t) => moneyItems.filter((m) => m.data.type === t);
+    const sum = (arr, f = 'amount') => arr.reduce((s, m) => s + (Number.isFinite(+m.data[f]) && m.data[f] !== '' ? +m.data[f] : 0), 0);
+    const debts = [...by('loan'), ...by('debt')];
+    const assets = by('asset');
+    const unknownDebts = debts.filter((d) => d.data.amount === '' || d.data.amount == null).length;
+    const income = sum(by('income')), expenses = sum(by('expense')), loanPay = sum(debts, 'payment');
+    $('#moneyTotals').innerHTML = [
+      [money(sum(debts)), `Total owed${unknownDebts ? ` (${unknownDebts} without a balance)` : ''}`],
+      [money(sum(assets)), 'Assets with a value entered'],
+      [money(loanPay), 'Monthly debt payments'],
+      [income || expenses ? money(income - expenses - loanPay) : '—', 'Monthly left over (income − expenses − payments)'],
+    ].map(([v, l]) => `<div class="total"><div class="v">${esc(v)}</div><div class="l">${esc(l)}</div></div>`).join('');
+
+    const card = (m, extra = '') => `
+      <article class="card" data-id="${esc(m.id)}" tabindex="0">
+        <h4>${esc(m.data.name)}</h4>
+        <p class="meta">${esc([m.data.lender, m.data.status].filter(Boolean).join(' · '))}</p>
+        <div class="amt">${m.data.amount === '' || m.data.amount == null ? '<span class="unknown">Add balance</span>' : esc(money(m.data.amount))}</div>
+        <p class="meta">${esc([m.data.rate !== '' && m.data.rate != null ? `${m.data.rate}% APR` : '', m.data.payment ? `${money(m.data.payment)}/mo` : '', m.data.asOf ? `as of ${day(m.data.asOf)}` : ''].filter(Boolean).join(' · '))}</p>
+        ${m.data.notes ? `<p class="meta" style="margin-top:8px">${esc(m.data.notes)}</p>` : ''}
+        ${extra}
+      </article>`;
+
+    $('#debtCards').innerHTML = debts.sort((a, b) => (+b.data.amount || 0) - (+a.data.amount || 0)).map((m) => {
+      const p = payoff(m.data.amount, m.data.rate, m.data.payment);
+      if (!p) return card(m);
+      return card(m, `<div class="calc" data-calc>
+        <p>Paid off in <strong>${yrs(p.months)}</strong>, about <strong>${money(p.interest)}</strong> interest left at this payment.</p>
+        <label>Pay extra <input type="number" min="0" step="10" value="0" data-extra aria-label="Extra monthly payment"> per month</label>
+        <p data-out class="meta"></p></div>`);
+    }).join('');
+    $('#assetCards').innerHTML = assets.map((m) => card(m)).join('');
+    $('#flowCards').innerHTML = [...by('income'), ...by('expense')].map((m) => card(m)).join('');
+    $('#moneyTimeline').innerHTML = by('event')
+      .sort((a, b) => String(b.data.asOf || '').localeCompare(String(a.data.asOf || '')))
+      .map((m) => `<li data-id="${esc(m.id)}" tabindex="0"><div class="d">${esc(day(m.data.asOf))}</div><strong>${esc(m.data.name)}</strong>${m.data.notes ? `<div>${esc(m.data.notes)}</div>` : ''}</li>`).join('');
+    $('#moneyEmpty').hidden = moneyItems.length > 0;
+
+    $$('#tab-money [data-id]').forEach((el) => {
+      const m = moneyItems.find((x) => x.id === el.dataset.id);
+      el.addEventListener('click', (e) => { if (e.target.closest('[data-calc]')) return; editMoney(m); });
+      el.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.target.closest('input')) editMoney(m); });
+      const ex = el.querySelector('[data-extra]');
+      if (ex) ex.addEventListener('input', () => {
+        const base = payoff(m.data.amount, m.data.rate, m.data.payment);
+        const more = payoff(m.data.amount, m.data.rate, +m.data.payment + (+ex.value || 0));
+        el.querySelector('[data-out]').textContent = more && base && +ex.value > 0
+          ? `Done ${yrs(base.months - more.months)} sooner and save ${money(base.interest - more.interest)} in interest.` : '';
+      });
+    });
+  }
+  function editMoney(m) {
+    openEditor({
+      title: m ? `Edit ${m.data.name}` : 'Add item', fields: MONEY_FIELDS, data: m ? m.data : { type: 'debt' },
+      onSave: async (d) => {
+        if (m) await api(`/vault/records/${encodeURIComponent(m.id)}`, { method: 'PUT', body: { data: d } });
+        else await api('/vault/records', { method: 'POST', body: { kind: 'finance', data: d } });
+        await loadMoney(); toast('Saved.');
+      },
+      onDelete: m ? async () => { await api(`/vault/records/${encodeURIComponent(m.id)}`, { method: 'DELETE' }); await loadMoney(); toast('Deleted.'); } : null,
+    });
+  }
+  $('#moneyAdd').addEventListener('click', () => editMoney(null));
+
+  /* ---------- INQUIRIES ---------- */
+  const INQ_STATUSES = [['new', 'New'], ['replied', 'Replied'], ['booked', 'Booked'], ['closed', 'Closed']];
+  let inquiries = [];
+  async function loadInquiries() { inquiries = (await api('/vault/records?kind=inquiry')).records.filter((r) => r.data); renderInquiries(); }
+  function renderInquiries() {
+    const fresh = inquiries.filter((i) => i.data.status === 'new').length;
+    $('#inqBadge').hidden = !fresh; $('#inqBadge').textContent = fresh;
+    $('#inqCards').innerHTML = inquiries.map((i) => {
+      const d = i.data;
+      const subject = encodeURIComponent(`Your ${d.service || 'drone'} inquiry`);
+      return `<article class="card" data-id="${esc(i.id)}">
+        <span class="pill ${esc(d.status)}">${esc(d.status)}</span>
+        <h4 style="margin-top:8px">${esc(d.name)}</h4>
+        <p class="meta">${esc(d.service || '')}${d.date ? ` · ${esc(d.date)}` : ''}${d.location ? ` · ${esc(d.location)}` : ''}</p>
+        <p style="white-space:pre-wrap;margin:10px 0">${esc(d.message)}</p>
+        <p class="meta">${esc(d.email)}${d.phone ? ` · ${esc(d.phone)}` : ''} · received ${esc(when(d.receivedAt))}</p>
+        <div class="row" style="margin-top:12px">
+          <a class="btn small" href="mailto:${encodeURIComponent(d.email)}?subject=${subject}">Reply by email</a>
+          <select data-status aria-label="Status">${INQ_STATUSES.map(([k, t]) => `<option value="${k}"${k === d.status ? ' selected' : ''}>${t}</option>`).join('')}</select>
+          <button class="btn small danger" data-del type="button">Delete</button>
+        </div></article>`;
+    }).join('');
+    $('#inqEmpty').hidden = inquiries.length > 0;
+    $$('#inqCards .card').forEach((el) => {
+      const i = inquiries.find((x) => x.id === el.dataset.id);
+      el.querySelector('[data-status]').addEventListener('change', async (e) => {
+        try { await api(`/vault/records/${encodeURIComponent(i.id)}`, { method: 'PUT', body: { data: { ...i.data, status: e.target.value } } }); i.data.status = e.target.value; renderInquiries(); }
+        catch (err) { toast(err.message); }
+      });
+      el.querySelector('[data-del]').addEventListener('click', async () => {
+        if (!confirmDelete()) return;
+        await api(`/vault/records/${encodeURIComponent(i.id)}`, { method: 'DELETE' }); await loadInquiries();
+      });
+    });
+  }
+
+  /* ---------- SECURITY ---------- */
+  async function loadSecurity() {
+    let s;
+    try { s = await api('/vault/security'); } catch { return; }
+    $('#pkList').innerHTML = s.passkeys.map((p) => `<li data-id="${esc(p.id)}"><span><strong>${esc(p.name)}</strong><br><span class="sub">Added ${esc(when(p.createdAt))} · last used ${esc(when(p.lastUsed))}</span></span>
+      <span class="row"><button class="btn small" data-rename type="button">Rename</button>${s.passkeys.length > 1 ? '<button class="btn small danger" data-remove type="button">Remove</button>' : ''}</span></li>`).join('');
+    $$('#pkList li').forEach((li) => {
+      li.querySelector('[data-rename]').onclick = async () => {
+        const name = window.prompt('New name for this passkey', li.querySelector('strong').textContent);
+        if (!name) return;
+        await api(`/vault/passkeys/${encodeURIComponent(li.dataset.id)}`, { method: 'PATCH', body: { name } }); loadSecurity();
+      };
+      const rm = li.querySelector('[data-remove]');
+      if (rm) rm.onclick = async () => {
+        if (!window.confirm('Remove this passkey? That device will no longer be able to sign in.')) return;
+        try { await api(`/vault/passkeys/${encodeURIComponent(li.dataset.id)}`, { method: 'DELETE' }); loadSecurity(); } catch (err) { toast(err.message); }
+      };
+    });
+    $('#sessList').innerHTML = s.sessions.map((x) => `<li><span>${x.current ? '<strong>This device</strong>' : esc(shortUA(x.ua))}<br><span class="sub">${esc(x.via)} · ${esc(x.ip || '')} · active ${esc(when(x.lastSeen))}</span></span></li>`).join('');
+    $('#recLeft').textContent = `${s.recoveryRemaining} of 8 recovery codes unused.`;
+    $('#keyList').innerHTML = s.apiKeys.length ? s.apiKeys.map((k) => `<li data-id="${esc(k.id)}"><span><strong>${esc(k.name)}</strong><br><span class="sub">Created ${esc(when(k.created))} · last used ${esc(when(k.last_used))}</span></span><button class="btn small danger" type="button">Delete</button></li>`).join('') : '<li class="sub">No keys.</li>';
+    $$('#keyList li[data-id] button').forEach((b) => { b.onclick = async () => {
+      if (!window.confirm('Delete this key? Anything using it stops working.')) return;
+      await api(`/vault/apikeys/${encodeURIComponent(b.closest('li').dataset.id)}`, { method: 'DELETE' }); loadSecurity();
+    }; });
+    $('#encState').textContent = s.encryption ? 'Records are encrypted with AES-256-GCM before they are stored.' : 'Warning: the encryption key is not configured on the server.';
+    $('#auditList').innerHTML = s.audit.map((a) => `<li><span>${esc(a.event.replace(/_/g, ' '))}${a.detail ? ` <span class="sub">(${esc(a.detail)})</span>` : ''}</span><span class="sub">${esc(a.ip || '')} · ${esc(when(a.ts))}</span></li>`).join('');
+  }
+  const shortUA = (ua) => (/iPhone|iPad/.test(ua) ? 'iPhone / iPad' : /Android/.test(ua) ? 'Android' : /Mac OS/.test(ua) ? 'Mac' : /Windows/.test(ua) ? 'Windows' : /Linux/.test(ua) ? 'Linux' : 'Browser');
+
+  $('#pkAddForm').addEventListener('submit', (e) => { e.preventDefault(); busy(e.submitter, async () => {
+    try {
+      const { cid, options } = await api('/vault/passkeys/options', { method: 'POST', body: {} });
+      const response = await WA.startRegistration({ optionsJSON: options });
+      await api('/vault/passkeys/verify', { method: 'POST', body: { cid, response, name: $('#pkName').value } });
+      $('#pkName').value = '';
+      if (recoveryMode) { toast('Passkey added. Signing you out so you can sign in with it.'); setTimeout(async () => { try { await api('/vault/logout', { method: 'POST', body: {} }); } catch { /* ignore */ } showGate('Now sign in with your new passkey.'); }, 1800); return; }
+      toast('Passkey added.'); loadSecurity();
+    } catch (err) { toast(err.name === 'NotAllowedError' ? 'Cancelled.' : err.name === 'InvalidStateError' ? 'This device already has a passkey here.' : err.message); }
+  }); });
+  $('#sessRevoke').addEventListener('click', async () => { const r = await api('/vault/sessions/revoke-others', { method: 'POST', body: {} }); toast(`Signed out ${r.revoked} other session${r.revoked === 1 ? '' : 's'}.`); loadSecurity(); });
+  $('#recRegen').addEventListener('click', async () => {
+    if (!window.confirm('Make 8 new recovery codes? Your old codes stop working.')) return;
+    const r = await api('/vault/recovery/regenerate', { method: 'POST', body: {} });
+    showCodes(r.recoveryCodes, () => { enterApp('passkey'); selectTab('security'); });
+  });
+  $('#keyAddForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const r = await api('/vault/apikeys', { method: 'POST', body: { name: $('#keyName').value } });
+    $('#keyName').value = '';
+    const box = $('#keyShow'); box.hidden = false;
+    box.innerHTML = `<p><strong>Copy this key now.</strong> It will not be shown again.</p><p><code>${esc(r.key)}</code></p>
+      <p class="sub">Send jobs with: <code>POST ${esc(location.origin)}/vault/ingest/job</code>, header <code>Authorization: Bearer &lt;key&gt;</code>, JSON body with company, role, url, source, location, status, appliedOn, notes.</p>`;
+    loadSecurity();
+  });
+  $('#importFile').addEventListener('change', async (e) => {
+    const f = e.target.files[0]; if (!f) return;
+    const msg = $('#importMsg');
+    try {
+      const json = JSON.parse(await f.text());
+      const records = Array.isArray(json) ? json : json.records;
+      if (!Array.isArray(records)) throw new Error('The file needs a "records" list.');
+      const r = await api('/vault/import', { method: 'POST', body: { records } });
+      msg.textContent = `Imported ${r.imported} items.`;
+      await Promise.allSettled([loadJobs(), loadMoney(), loadInquiries()]);
+    } catch (err) { msg.textContent = `Import failed: ${err.message}`; }
+    e.target.value = '';
+  });
+
+  boot();
+})();

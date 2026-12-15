@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<title>Lantern</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,600;1,6..96,400&family=Karla:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lantern.css">
+</head>
+<body>
+<div id="sky" aria-hidden="true"></div>
+
+<!-- ============ SIGN IN ============ -->
+<main id="gate" class="gate" hidden>
+  <div class="lamp" aria-hidden="true"><span></span></div>
+  <h1>Lantern</h1>
+  <p class="sub" id="gateSub">Private. Sign in with your passkey.</p>
+
+  <section id="loginPanel" class="panel" hidden>
+    <button class="btn primary big" id="loginBtn">Sign in with passkey</button>
+    <details class="alt">
+      <summary>Use a recovery code</summary>
+      <form id="recoverForm" class="stack">
+        <label>Recovery code <input id="recoverCode" autocomplete="off" spellcheck="false" placeholder="XXXXX-XXXXX-XXXXX-XXXXX" required></label>
+        <button class="btn" type="submit">Sign in with code</button>
+      </form>
+    </details>
+  </section>
+
+  <section id="setupPanel" class="panel" hidden>
+    <p class="note">First-time setup. Enter the one-time setup code, then create a passkey on this device. After this, setup closes for good.</p>
+    <form id="setupForm" class="stack">
+      <label>Setup code <input id="setupCode" autocomplete="off" spellcheck="false" required></label>
+      <label>Name this passkey <input id="setupName" value="My phone" maxlength="60" required></label>
+      <button class="btn primary big" type="submit">Create passkey</button>
+    </form>
+  </section>
+
+  <section id="codesPanel" class="panel" hidden>
+    <h2>Save your recovery codes</h2>
+    <p class="note">If you lose every device with your passkey, one of these gets you back in once. Each works one time. They will not be shown again.</p>
+    <ol id="codesList" class="codes"></ol>
+    <div class="row">
+      <button class="btn" id="codesCopy" type="button">Copy</button>
+      <button class="btn" id="codesDownload" type="button">Download .txt</button>
+      <button class="btn primary" id="codesDone" type="button">I saved them</button>
+    </div>
+  </section>
+
+  <p class="msg" id="gateMsg" role="alert"></p>
+  <a class="home" href="https://predix.vip/">Back to the garden</a>
+</main>
+
+<!-- ============ APP ============ -->
+<div id="app" class="app" hidden>
+  <header class="bar">
+    <span class="brand"><span class="dot" aria-hidden="true"></span>Lantern</span>
+    <nav class="tabs" role="tablist">
+      <button role="tab" data-tab="jobs" aria-selected="true">Jobs</button>
+      <button role="tab" data-tab="money" aria-selected="false">Money</button>
+      <button role="tab" data-tab="inquiries" aria-selected="false">Inquiries <span class="badge" id="inqBadge" hidden></span></button>
+      <button role="tab" data-tab="security" aria-selected="false">Security</button>
+    </nav>
+    <button class="btn ghost small" id="logoutBtn">Sign out</button>
+  </header>
+
+  <section id="tab-jobs" class="tab" role="tabpanel">
+    <div class="head">
+      <h2>Job search</h2>
+      <button class="btn primary" id="jobAdd">Add job</button>
+    </div>
+    <div class="pipeline" id="jobPipeline"></div>
+    <div class="tools">
+      <input type="search" id="jobSearch" placeholder="Search company, role, notes" aria-label="Search jobs">
+    </div>
+    <div class="tablewrap"><table class="grid" id="jobTable"><thead><tr><th>Company</th><th>Role</th><th>Status</th><th>Applied</th><th>Source</th><th></th></tr></thead><tbody></tbody></table></div>
+    <p class="empty" id="jobEmpty" hidden>No jobs yet. Add one, or connect your job-hunt automation with an API key from the Security tab.</p>
+  </section>
+
+  <section id="tab-money" class="tab" role="tabpanel" hidden>
+    <div class="head">
+      <h2>Money</h2>
+      <button class="btn primary" id="moneyAdd">Add item</button>
+    </div>
+    <div class="totals" id="moneyTotals"></div>
+    <h3>Debts and loans</h3>
+    <div class="cards" id="debtCards"></div>
+    <h3>Assets and accounts</h3>
+    <div class="cards" id="assetCards"></div>
+    <h3>Monthly income and expenses</h3>
+    <div class="cards" id="flowCards"></div>
+    <h3>Timeline</h3>
+    <ol class="timeline" id="moneyTimeline"></ol>
+    <p class="empty" id="moneyEmpty" hidden>Nothing here yet. Add items, or load your starting file from Security, Import.</p>
+  </section>
+
+  <section id="tab-inquiries" class="tab" role="tabpanel" hidden>
+    <div class="head"><h2>Drone inquiries</h2></div>
+    <div class="cards" id="inqCards"></div>
+    <p class="empty" id="inqEmpty" hidden>No inquiries yet. They arrive here from the booking form on the drone page.</p>
+  </section>
+
+  <section id="tab-security" class="tab" role="tabpanel" hidden>
+    <div class="head"><h2>Security</h2></div>
+    <div class="sec">
+      <article class="box">
+        <h3>Passkeys</h3>
+        <ul class="list" id="pkList"></ul>
+        <form id="pkAddForm" class="row">
+          <input id="pkName" placeholder="Name, e.g. Laptop" maxlength="60" required aria-label="New passkey name">
+          <button class="btn" type="submit">Add passkey</button>
+        </form>
+      </article>
+      <article class="box">
+        <h3>Signed-in sessions</h3>
+        <ul class="list" id="sessList"></ul>
+        <button class="btn" id="sessRevoke">Sign out all other sessions</button>
+      </article>
+      <article class="box">
+        <h3>Recovery codes</h3>
+        <p id="recLeft"></p>
+        <button class="btn" id="recRegen">Make new codes</button>
+      </article>
+      <article class="box">
+        <h3>Automation keys</h3>
+        <p class="note">For the job-hunt bot. A key can only add jobs; it cannot read anything.</p>
+        <ul class="list" id="keyList"></ul>
+        <form id="keyAddForm" class="row">
+          <input id="keyName" placeholder="Name, e.g. Job bot" maxlength="60" required aria-label="New key name">
+          <button class="btn" type="submit">Create key</button>
+        </form>
+        <div id="keyShow" class="reveal" hidden></div>
+      </article>
+      <article class="box">
+        <h3>Import</h3>
+        <p class="note">Load a .json file of records. Each import adds new items; it does not replace existing ones.</p>
+        <input type="file" id="importFile" accept="application/json,.json" aria-label="Import file">
+        <p id="importMsg"></p>
+      </article>
+      <article class="box wide">
+        <h3>Activity</h3>
+        <p id="encState"></p>
+        <ul class="list audit" id="auditList"></ul>
+      </article>
+    </div>
+  </section>
+</div>
+
+<dialog id="editor" class="editor">
+  <form method="dialog" id="editorForm">
+    <h2 id="editorTitle">Edit</h2>
+    <div id="editorFields" class="stack"></div>
+    <div class="row end">
+      <button class="btn danger" type="button" id="editorDelete">Delete</button>
+      <span class="grow"></span>
+      <button class="btn" value="cancel" formnovalidate>Cancel</button>
+      <button class="btn primary" value="save" id="editorSave">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="webauthn-13.3.0.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
