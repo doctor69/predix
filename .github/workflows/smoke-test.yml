@@ -16,7 +16,7 @@ jobs:
         name: Status codes (diagnostic)
         run: |
           for u in https://predix.vip/ https://www.predix.vip/ https://predix.vip/fly/ https://api.predix.vip/health https://api.predix.vip/lantern/; do
-            echo "$u -> $(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' "$u")"
+            echo "::notice::$u -> $(curl -s -o /tmp/b -w '%{http_code}' "$u") server=$(curl -s -D - -o /dev/null "$u" | grep -i '^server:\|^cf-mitigated:' | tr -d '\r' | tr '\n' ' ')"
           done
       - if: always()
         name: Home page serves the garden
