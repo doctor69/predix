@@ -1,0 +1,77 @@
+name: Deploy Fly
+
+# Publishes the drone portfolio (site/fly) as its own Pages project at fly.predix.vip.
+# Safe to re-run. Results are reported as notices (status only, no IDs).
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'site/fly/**'
+      - '.github/workflows/deploy-fly.yml'
+  workflow_dispatch:
+
+env:
+  PROJECT: predix-fly
+  DOMAIN: fly.predix.vip
+  ZONE_NAME: predix.vip
+
+jobs:
+  fly:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Create Pages project if missing
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          code=$(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+            "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects/$PROJECT")
+          if [ "$code" = "200" ]; then echo "::notice::Pages project exists"; exit 0; fi
+          npx --yes wrangler@3 pages project create "$PROJECT" --production-branch main
+          echo "::notice::Pages project created"
+
+      - name: Deploy site/fly
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy site/fly --project-name=predix-fly --branch=main --commit-dirty=true
+
+      - name: Attach custom domain
+        env:
+          T: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          A: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          base="https://api.cloudflare.com/client/v4/accounts/$A/pages/projects/$PROJECT/domains"
+          list=$(curl -s -H "Authorization: Bearer $T" "$base")
+          if echo "$list" | jq -e --arg d "$DOMAIN" '.result[]? | select(.name==$d)' >/dev/null; then
+            echo "::notice::Domain already attached (status: $(echo "$list" | jq -r --arg d "$DOMAIN" '.result[] | select(.name==$d) | .status'))"
+          else
+            r=$(curl -s -X POST -H "Authorization: Bearer $T" -H 'Content-Type: application/json' -d "{\"name\":\"$DOMAIN\"}" "$base")
+            if [ "$(echo "$r" | jq -r .success)" = "true" ]; then echo "::notice::Domain attached (status: $(echo "$r" | jq -r '.result.status'))"
+            else echo "::error::Attach failed: $(echo "$r" | jq -c '[.errors[]?|{code,message}]')"; exit 1; fi
+          fi
+
+      - name: Point DNS at the project
+        env:
+          T: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          A: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          z=$(curl -s -H "Authorization: Bearer $T" "https://api.cloudflare.com/client/v4/zones?name=$ZONE_NAME" | jq -r '.result[0].id // empty')
+          [ -n "$z" ] || { echo "::error::Zone not visible to this token"; exit 1; }
+          echo "::add-mask::$z"
+          sub=$(curl -s -H "Authorization: Bearer $T" "https://api.cloudflare.com/client/v4/accounts/$A/pages/projects/$PROJECT" | jq -r '.result.subdomain')
+          existing=$(curl -s -H "Authorization: Bearer $T" "https://api.cloudflare.com/client/v4/zones/$z/dns_records?name=$DOMAIN")
+          if [ "$(echo "$existing" | jq -r .success)" != "true" ]; then echo "::error::Cannot read DNS: $(echo "$existing" | jq -c '[.errors[]?|{code,message}]')"; exit 1; fi
+          if [ "$(echo "$existing" | jq '.result|length')" != "0" ]; then echo "::notice::DNS record already exists for $DOMAIN"; exit 0; fi
+          r=$(curl -s -X POST -H "Authorization: Bearer $T" -H 'Content-Type: application/json' \
+            -d "{\"type\":\"CNAME\",\"name\":\"$DOMAIN\",\"content\":\"$sub\",\"proxied\":true}" \
+            "https://api.cloudflare.com/client/v4/zones/$z/dns_records")
+          if [ "$(echo "$r" | jq -r .success)" = "true" ]; then echo "::notice::DNS CNAME created -> $sub"
+          else echo "::error::DNS create failed (target $sub): $(echo "$r" | jq -c '[.errors[]?|{code,message}]')"; exit 1; fi

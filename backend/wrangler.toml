@@ -11,7 +11,7 @@ FRONTEND_URL = "https://predix.vip,https://www.predix.vip,https://predix-jfg.pag
 RP_ID = "predix.vip"
 RP_ORIGINS = "https://api.predix.vip"
 # Pages allowed to post to the public drone inquiry form
-FLY_ORIGINS = "https://predix.vip,https://www.predix.vip"
+FLY_ORIGINS = "https://fly.predix.vip,https://predix.vip,https://www.predix.vip"
 # SHA-256 of the one-time setup code (128 random bits, 4 groups of 8 hex digits).
 # Only usable until the first passkey is registered.
 SETUP_CODE_SHA256 = "e908a651b0276d1d9c576c44152321d46dcf7251f8497dab25b90d0999fdd2d8"
