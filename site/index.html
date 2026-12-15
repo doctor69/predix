@@ -80,7 +80,10 @@ body.dusk .aka{color:#FCE8EC}
 .btn{font:700 1rem var(--body);padding:.85em 1.5em;border-radius:999px;border:2px solid var(--ink);background:var(--ink);color:var(--paper);text-decoration:none;cursor:pointer;transition:transform .2s, background .2s}
 .btn.ghost{background:rgba(255,255,255,.55);color:var(--ink);backdrop-filter:blur(6px)}
 .btn:hover{transform:translateY(-2px)}
-.weather{position:absolute;left:24px;bottom:24px;z-index:4;display:flex;gap:8px}
+.weather{position:fixed;left:16px;top:16px;z-index:30;display:flex;gap:6px;padding:5px;border-radius:999px;
+  background:rgba(255,255,255,.45);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 8px 24px -12px rgba(38,48,77,.45);
+  transition:top .55s cubic-bezier(.3,1.2,.5,1)}
+.weather.at-bottom{top:calc(100% - 62px)}
 .chip{font:500 .9rem var(--body);border:1px solid rgba(38,48,77,.25);background:rgba(255,255,255,.6);backdrop-filter:blur(6px);border-radius:999px;padding:.45em 1em;color:var(--ink);cursor:pointer}
 .chip[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 .hint{position:absolute;right:24px;bottom:28px;z-index:4;font-size:.9rem;color:#EAF5F6;opacity:.9;pointer-events:none}
@@ -227,12 +230,13 @@ footer a{color:#fff}
   <canvas id="sky" aria-label="Rain falling on a lotus pond. Tap the water to bloom a lotus."></canvas>
   <button class="sun" id="sun" aria-label="The sun"></button>
   <svg class="boat" id="boat" viewBox="0 0 90 50" aria-hidden="true"><path d="M5 30 L85 30 L70 46 L20 46Z" fill="#fff" stroke="#26304D" stroke-width="1.5"/><path d="M45 4 L45 30 L22 30Z" fill="#FCE8EC" stroke="#26304D" stroke-width="1.5"/><path d="M45 10 L45 30 L66 30Z" fill="#fff" stroke="#26304D" stroke-width="1.5"/></svg>
-  <div class="weather" role="group" aria-label="Weather">
+  <p class="hint">Tap the pond</p>
+</div>
+
+  <div class="weather" id="weather" role="group" aria-label="Weather">
     <button class="chip" id="rainBtn" aria-pressed="true">Rain</button>
     <button class="chip" id="clearBtn" aria-pressed="false">Clear sky</button>
   </div>
-  <p class="hint">Tap the pond</p>
-</div>
 
 <header class="hero" id="top">
   <div class="hero-copy">
@@ -809,6 +813,9 @@ function frogTalk(){ frog.jump=40; const [n,m]=PROVERBS[pi++%PROVERBS.length]; t
 /* weather toggles */
 function setRain(on){ raining=on; $('#rainBtn').setAttribute('aria-pressed',on); $('#clearBtn').setAttribute('aria-pressed',!on); }
 $('#rainBtn').onclick=()=>setRain(true); $('#clearBtn').onclick=()=>setRain(false);
+// the weather switch floats at the top while reading and drops to the water at the end of the page
+function placeWeather(){ const end = scrollY + innerHeight >= document.documentElement.scrollHeight - 260; $('#weather').classList.toggle('at-bottom', end); }
+addEventListener('scroll', placeWeather, { passive: true }); addEventListener('resize', placeWeather); placeWeather();
 
 /* sun -> dusk */
 let sunClicks=0;
