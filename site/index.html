@@ -71,6 +71,8 @@ body.dusk .sun{background:radial-gradient(circle at 35% 35%,#FFFFFF,#ECEAF7 60%,
 .name{font-family:var(--display);font-style:italic;font-weight:400;font-size:clamp(5rem,17vw,13.5rem);line-height:.86;margin:0;letter-spacing:-.035em;
   color:var(--ink);user-select:none;cursor:default}
 body.dusk .name,body.dusk .tagline{color:#FFF7F4}
+body.everest .name,body.everest .tagline,body.everest .aka{color:#FFFFFF;text-shadow:0 2px 14px rgba(10,30,80,.45)}
+body.everest .hint,body.everest .boat{display:none}
 body.dusk .tagline,body.dusk .aka{text-shadow:0 1px 12px rgba(40,30,80,.55)}
 .name .swash{display:inline-block;color:var(--rhodo);font-style:normal;transform:translateY(-.08em)}
 .aka{font-family:var(--display);font-style:italic;font-size:clamp(1.5rem,3.4vw,2.4rem);color:var(--pond-deep);margin:.35em 0 0 .12em;line-height:1.1;transition:color 1.6s}
@@ -236,6 +238,7 @@ footer a{color:#fff}
   <div class="weather" id="weather" role="group" aria-label="Weather">
     <button class="chip" id="rainBtn" aria-pressed="true">Rain</button>
     <button class="chip" id="clearBtn" aria-pressed="false">Clear sky</button>
+    <button class="chip" id="everestBtn" aria-pressed="false"><span aria-hidden="true">▲</span> Everest</button>
   </div>
 
 <header class="hero" id="top">
@@ -524,7 +527,7 @@ function sizeSky(){
   const fp = pads[Math.min(2,pads.length-1)]; frog.x=fp.x; frog.y=fp.y-4; frog.r=fp.r;
   clouds = Array.from({length:6},(_,i)=>({x:Math.random()*W, y:30+Math.random()*H*0.35, s:.6+Math.random()*0.9, v:.08+Math.random()*.18}));
   fireflies = Array.from({length:40},()=>({x:Math.random()*W,y:Math.random()*pondY,p:Math.random()*6.28}));
-  buildRanges(); mtnCache = {}; buildFlag();
+  buildRanges(); mtnCache = {}; buildFlag(); evr = null;
   // diyos: a few floating on the pond, a row on the shore by the flag
   const nFloat = W < 700 ? 4 : 7;
   diyos = Array.from({length:nFloat}, (_,i) => ({ float:true, x:(i+0.5)*W/nFloat + Math.sin(i*5)*W*0.04, y:pondY + 22 + ((i*53)%4)*(H-pondY-50)/4, s: W < 700 ? 0.8 : 1, ph:i*1.7, on:i*0.13 }));
@@ -620,10 +623,12 @@ function buildFlag(){
   const poleX = Math.min(W*0.80, W - fw - 18);
   flag = { c, wave, wg: wave.getContext('2d'), fw, fh, poleH, poleX, top: pondY - poleH };
 }
-function drawFlag(t){
+function drawFlag(t, px, baseY, gale){
   if(!flag) return;
-  const { c, wave, wg, fw, fh, poleH, poleX, top } = flag;
-  const strong = storm > 0, amp = fw * (reduce ? 0.03 : strong ? 0.13 : 0.065), speed = reduce ? 0 : strong ? 0.009 : 0.0042, k = 9 / fw;
+  const { c, wave, wg, fw, fh, poleH } = flag;
+  const base = baseY ?? pondY, poleX = px ?? flag.poleX, top = base - poleH;
+  flag.curX = poleX; flag.curTop = top;
+  const strong = storm > 0 || gale, amp = fw * (reduce ? 0.03 : strong ? 0.13 : 0.065), speed = reduce ? 0 : strong ? 0.009 : 0.0042, k = 9 / fw;
   const pad = fw*0.2;
   wg.setTransform(1,0,0,1,0,0); wg.clearRect(0,0,wave.width,wave.height);
   const cols = Math.ceil(fw);
@@ -638,8 +643,8 @@ function drawFlag(t){
     wg.globalCompositeOperation = 'source-over';
   }
   // pole, finial and a grassy mound at the waterline
-  sx.fillStyle = '#5E9B62'; sx.beginPath(); sx.ellipse(poleX, pondY+3, 26, 8, 0, Math.PI, 0); sx.fill();
-  sx.strokeStyle = '#4A4A55'; sx.lineWidth = 3; sx.lineCap = 'round'; sx.beginPath(); sx.moveTo(poleX, pondY+2); sx.lineTo(poleX, top - 6); sx.stroke();
+  if(baseY === undefined){ sx.fillStyle = '#5E9B62'; sx.beginPath(); sx.ellipse(poleX, pondY+3, 26, 8, 0, Math.PI, 0); sx.fill(); }
+  sx.strokeStyle = '#4A4A55'; sx.lineWidth = 3; sx.lineCap = 'round'; sx.beginPath(); sx.moveTo(poleX, base+2); sx.lineTo(poleX, top - 6); sx.stroke();
   sx.fillStyle = '#E9B44C'; sx.beginPath(); sx.arc(poleX, top - 8, 4, 0, 7); sx.fill();
   sx.drawImage(wave, poleX + 1.5, top - pad, fw, wave.height / DPR);
 }
@@ -684,6 +689,86 @@ function drawDiyos(t, dusk){
     sx.fillStyle = 'rgba(255,255,240,.9)'; sx.beginPath(); sx.ellipse(fx + sway*0.2, fy - 3*s, 1.4*s, 3*s, 0, 0, 7); sx.fill();
     sx.restore();
   }
+}
+/* ---------- Everest: the summit above a sea of clouds, in a gale ---------- */
+let everest = false, evr = null, snow = [], plume = [];
+function buildEverest(){
+  const R = seeded(29), sumX = W < 700 ? W*0.8 : W*0.72, sumY = H*(W < 700 ? 0.72 : 0.47);
+  const ridge = [];
+  for(let x=-10; x<=W+10; x+=6){ // steep near the top, easing out: a real summit pyramid
+    const tl = Math.max(0, (sumX - x) / (sumX + 10)), tr = Math.max(0, (x - sumX) / (W - sumX + 10));
+    let y = x < sumX ? sumY + H*0.42*Math.pow(tl, 0.7) : sumY + H*0.36*Math.pow(tr, 0.65);
+    y += (Math.sin(x*0.09)*3 + Math.sin(x*0.031 + 2)*8) * Math.min(1, Math.abs(x-sumX)/60);
+    ridge.push([x, Math.max(sumY, y)]);
+  }
+  const far = [], n = Math.max(6, Math.round(W/140));
+  for(let i=0;i<n;i++) far.push({ x:(i+R())*W/n, h:H*(0.05+R()*0.09), w:W*(0.05+R()*0.05) });
+  const puffs = Array.from({length: Math.round(W/40)}, (_,i) => ({ x:i*40 + R()*30, y:H*0.76 + R()*H*0.05, r:30 + R()*50, v:0.05 + R()*0.08 }));
+  const mist = Array.from({length: Math.round(W/70)}, (_,i) => ({ x:i*70 + R()*40, y:H*0.95 + R()*H*0.05, r:40 + R()*60, v:0.15 + R()*0.15 }));
+  evr = { sumX, sumY, ridge, far, puffs, mist };
+}
+function ridgeY(x){ const r = evr.ridge, i = Math.max(0, Math.min(r.length-1, Math.round((x+10)/6))); return r[i][1]; }
+function drawEverest(t, dusk){
+  if(!evr) buildEverest();
+  const { sumX, sumY, ridge, far, puffs, mist } = evr, gale = storm > 0 ? 2 : 1;
+  // thin, deep sky
+  const g = sx.createLinearGradient(0,0,0,H);
+  if(dusk){ g.addColorStop(0,'#141238'); g.addColorStop(0.45,'#4B3C7A'); g.addColorStop(0.7,'#E9A3B4'); g.addColorStop(1,'#F6D3C6'); }
+  else { g.addColorStop(0,'#0F2A68'); g.addColorStop(0.5,'#2F64B8'); g.addColorStop(0.78,'#9DBFEA'); g.addColorStop(1,'#E3EEFA'); }
+  sx.fillStyle = g; sx.fillRect(0,0,W,H);
+  if(dusk) fireflies.forEach(f => { sx.fillStyle = `rgba(255,255,255,${0.3+0.5*Math.abs(Math.sin(f.p += 0.01))})`; sx.fillRect(f.x, f.y*0.6, 1.5, 1.5); });
+  // other giants poking through the clouds
+  for(const pk of far){
+    const by = H*0.79;
+    sx.fillStyle = dusk ? '#8E7FB8' : '#AFC4E2'; sx.beginPath(); sx.moveTo(pk.x - pk.w, by); sx.lineTo(pk.x, by - pk.h); sx.lineTo(pk.x + pk.w, by); sx.fill();
+    sx.fillStyle = dusk ? '#F7D9E6' : '#FFFFFF'; sx.beginPath(); sx.moveTo(pk.x - pk.w*0.35, by - pk.h*0.65); sx.lineTo(pk.x, by - pk.h); sx.lineTo(pk.x + pk.w*0.3, by - pk.h*0.7); sx.lineTo(pk.x + pk.w*0.1, by - pk.h*0.6); sx.fill();
+  }
+  // sea of clouds
+  sx.fillStyle = dusk ? 'rgba(240,206,222,.95)' : 'rgba(232,240,250,.97)';
+  for(const c of puffs){ if(!reduce){ c.x += c.v*gale; if(c.x - c.r > W) c.x = -c.r; } sx.beginPath(); sx.arc(c.x, c.y, c.r, 0, 7); sx.fill(); }
+  sx.fillRect(0, H*0.8, W, H*0.2);
+  // the summit ridge
+  const path = new Path2D(); path.moveTo(-10, H); ridge.forEach(([x,y]) => path.lineTo(x,y)); path.lineTo(W+10, H); path.closePath();
+  sx.fillStyle = dusk ? '#F4DCE6' : '#F4F8FD'; sx.fill(path);
+  sx.save(); sx.clip(path);
+  sx.fillStyle = dusk ? '#8C7BB0' : '#8EA6CC'; // shadowed west face
+  sx.beginPath(); sx.moveTo(sumX, sumY); sx.lineTo(sumX - W*0.05, H); sx.lineTo(-10, H); sx.lineTo(-10, ridgeY(-10)); ridge.filter(([x]) => x < sumX).forEach(([x,y]) => sx.lineTo(x, y + 14)); sx.closePath(); sx.fill();
+  sx.fillStyle = dusk ? '#4E4566' : '#59627A'; // exposed rock bands
+  [[0.35,0.12],[0.55,0.2],[0.8,0.08]].forEach(([f,d]) => { const x = sumX*f, y = ridgeY(x) + H*d; sx.beginPath(); sx.moveTo(x-30,y); sx.lineTo(x-6,y-12); sx.lineTo(x+26,y-4); sx.lineTo(x+14,y+8); sx.fill(); });
+  sx.strokeStyle = 'rgba(255,255,255,.6)'; sx.lineWidth = 1; // wind-carved snow lines
+  for(let i=0;i<6;i++){ const x0 = sumX + 20 + i*40, y0 = ridgeY(x0) + 20 + i*6; sx.beginPath(); sx.moveTo(x0, y0); sx.quadraticCurveTo(x0+40, y0-6, x0+90, y0+4); sx.stroke(); }
+  sx.restore();
+  sx.strokeStyle = 'rgba(40,60,110,.25)'; sx.lineWidth = 1.5; sx.beginPath(); ridge.forEach(([x,y],i) => i ? sx.lineTo(x,y) : sx.moveTo(x,y)); sx.stroke();
+  // prayer flags from the pole down the ridge
+  const poleX = sumX + 6, baseY = sumY + 6, endX = Math.max(30, sumX - W*0.3), endY = ridgeY(endX) - 4;
+  const startY = baseY - flag.poleH*0.55, cols = ['#1E5EB8','#FFFFFF','#D7263D','#2E9E4F','#F2C230'];
+  const nF = Math.round((poleX - endX) / 22);
+  sx.strokeStyle = 'rgba(60,60,70,.8)'; sx.lineWidth = 1; sx.beginPath();
+  const pt = f => { const x = poleX + (endX - poleX)*f, y = startY + (endY - startY)*f + Math.sin(f*Math.PI)*28; return [x, y]; };
+  for(let i=0;i<=30;i++){ const [x,y] = pt(i/30); i ? sx.lineTo(x,y) : sx.moveTo(x,y); } sx.stroke();
+  for(let i=1;i<nF;i++){
+    const [x,y] = pt(i/nF), fl = reduce ? 0.6 : 0.6 + 0.35*Math.sin(t/(storm ? 60 : 110) + i*1.3), w = 13, h = 16;
+    sx.fillStyle = cols[i % 5]; sx.beginPath(); sx.moveTo(x - w/2, y); sx.lineTo(x + w/2, y);
+    sx.lineTo(x + w/2 + h*fl*gale*0.9, y + h*(1 - fl*0.35)); sx.lineTo(x - w/2 + h*fl*gale*0.9, y + h*(1 - fl*0.35)); sx.closePath(); sx.fill();
+    if(cols[i % 5] === '#FFFFFF'){ sx.strokeStyle = 'rgba(0,0,0,.12)'; sx.stroke(); }
+  }
+  drawFlag(t, poleX, baseY, true);
+  // spindrift streaming off the summit
+  if(!reduce) for(let i=0;i<3*gale;i++) plume.push({ x:sumX + Math.random()*10, y:sumY - Math.random()*8, vx:2 + Math.random()*3*gale, vy:-0.4 - Math.random()*0.6, r:6 + Math.random()*10, a:0.35 });
+  for(let i=plume.length-1;i>=0;i--){ const p = plume[i]; p.x += p.vx; p.y += p.vy; p.vy += 0.008; p.r += 0.35; p.a -= 0.004;
+    if(p.a <= 0 || p.x > W + 60){ plume.splice(i,1); continue; }
+    sx.fillStyle = `rgba(255,255,255,${p.a})`; sx.beginPath(); sx.arc(p.x, p.y, p.r, 0, 7); sx.fill(); }
+  // wind-driven snow
+  const rate = reduce ? 1 : 7*gale;
+  for(let i=0;i<rate;i++) snow.push({ x:-20 - Math.random()*W*0.3, y:Math.random()*H, vx:7 + Math.random()*7*gale, vy:0.6 + Math.random()*1.6, r:0.8 + Math.random()*2, ph:Math.random()*6 });
+  sx.fillStyle = 'rgba(255,255,255,.9)';
+  for(let i=snow.length-1;i>=0;i--){ const f = snow[i]; f.x += f.vx; f.y += f.vy + Math.sin(t/200 + f.ph)*0.8;
+    if(f.x > W + 20 || f.y > H + 20){ snow.splice(i,1); continue; }
+    sx.globalAlpha = 0.5 + f.r*0.2; sx.beginPath(); sx.arc(f.x, f.y, f.r, 0, 7); sx.fill(); }
+  sx.globalAlpha = 1;
+  sx.fillStyle = dusk ? 'rgba(244,214,228,.88)' : 'rgba(240,246,253,.9)';
+  for(const c of mist){ if(!reduce){ c.x += c.v*gale; if(c.x - c.r > W) c.x = -c.r; } sx.beginPath(); sx.arc(c.x, c.y, c.r, 0, 7); sx.fill(); }
+  if(storm > 0) storm--;
 }
 function drawMountains(t, dusk){ sx.drawImage(mountainCanvas(dusk), 0, 0, W, pondY); }
 function drawReflection(t, dusk){
@@ -739,6 +824,7 @@ let lastSpawn=0, lightning=0;
 function frame(t){
   sx.clearRect(0,0,W,H);
   const dusk = document.body.classList.contains('dusk');
+  if(everest){ drawEverest(t, dusk); requestAnimationFrame(frame); return; }
   // stars / fireflies
   if(dusk){ fireflies.forEach(f=>{ f.p+=0.03; f.x+=Math.sin(f.p)*0.4; f.y+=Math.cos(f.p*0.7)*0.3; sx.fillStyle=`rgba(255,240,170,${0.4+0.6*Math.abs(Math.sin(f.p))})`; sx.beginPath(); sx.arc(f.x,f.y,1.8,0,7); sx.fill(); }); }
   drawMountains(t, dusk);
@@ -790,9 +876,11 @@ requestAnimationFrame(frame);
 
 sky.addEventListener('pointerdown', e=>{
   const r=sky.getBoundingClientRect(), x=e.clientX-r.left, y=e.clientY-r.top;
-  if(Math.hypot(x-frog.x,y-frog.y)<26){ frogTalk(); return; }
-  if(flag && x>flag.poleX-12 && x<flag.poleX+flag.fw+12 && y>flag.top-flag.fw*0.2 && y<flag.top+flag.fh+flag.fw*0.3){
+  if(!everest && Math.hypot(x-frog.x,y-frog.y)<26){ frogTalk(); return; }
+  const fx = flag.curX ?? flag.poleX, ft = flag.curTop ?? flag.top;
+  if(flag && x>fx-12 && x<fx+flag.fw+12 && y>ft-flag.fw*0.2 && y<ft+flag.fh+flag.fw*0.3){
     toast('Jaya Nepal', "The world's only national flag that isn't a rectangle. Two pennants for the Himalaya, a moon and a sun so the nation lasts as long as they do."); return; }
+  if(everest){ for(let k=0;k<30;k++) snow.push({x:x+(Math.random()-.5)*20,y:y+(Math.random()-.5)*20,vx:2+Math.random()*8,vy:-2+Math.random()*3,r:1+Math.random()*2,ph:Math.random()*6}); return; }
   if(y>pondY){
     for(let k=0;k<3;k++) ripples.push({x,y,r:2+k*10,a:.9,big:true});
     lotuses.push({x,y,t:0}); if(lotuses.length>24) lotuses.shift();
@@ -811,8 +899,15 @@ let pi=0;
 function frogTalk(){ frog.jump=40; const [n,m]=PROVERBS[pi++%PROVERBS.length]; toast(`🐸 ${n}`, m); egg('frog'); }
 
 /* weather toggles */
-function setRain(on){ raining=on; $('#rainBtn').setAttribute('aria-pressed',on); $('#clearBtn').setAttribute('aria-pressed',!on); }
-$('#rainBtn').onclick=()=>setRain(true); $('#clearBtn').onclick=()=>setRain(false);
+function setWeather(mode){
+  const was = everest;
+  raining = mode === 'rain'; everest = mode === 'everest';
+  $('#rainBtn').setAttribute('aria-pressed', mode === 'rain'); $('#clearBtn').setAttribute('aria-pressed', mode === 'clear'); $('#everestBtn').setAttribute('aria-pressed', everest);
+  document.body.classList.toggle('everest', everest);
+  if(everest && !was){ snow.length = 0; plume.length = 0; toast('Sagarmatha, 8,849 m', 'The top of the world. About −30 °C, winds over 100 km/h, and the prayer flags carry every wish downwind.'); }
+}
+function setRain(on){ setWeather(on ? 'rain' : 'clear'); }
+$('#rainBtn').onclick=()=>setWeather('rain'); $('#clearBtn').onclick=()=>setWeather('clear'); $('#everestBtn').onclick=()=>setWeather('everest');
 // the weather switch floats at the top while reading and drops to the water at the end of the page
 function placeWeather(){ const end = scrollY + innerHeight >= document.documentElement.scrollHeight - 260; $('#weather').classList.toggle('at-bottom', end); }
 addEventListener('scroll', placeWeather, { passive: true }); addEventListener('resize', placeWeather); placeWeather();
