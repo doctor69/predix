@@ -1,0 +1,41 @@
+name: Smoke Test
+
+# Checks the live site and vault without signing in. Each check is its own step.
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/smoke-test.yml'
+  workflow_dispatch:
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Home page serves the garden
+        run: curl -fsS https://predix.vip/ | grep -q 'Cliff Waters'
+      - name: Drone page is up
+        run: curl -fsS https://predix.vip/fly/ | grep -qi 'quote'
+      - name: Price log is up
+        run: curl -fsS https://predix.vip/prices/ | grep -q 'Grocery price log'
+      - name: Lantern page has strict CSP and noindex
+        run: |
+          h=$(curl -fsS -D - -o /dev/null https://api.predix.vip/lantern/)
+          echo "$h" | grep -qi "content-security-policy: default-src 'none'"
+          echo "$h" | grep -qi 'x-robots-tag: noindex'
+      - name: Vault is running and waiting for first setup
+        run: curl -fsS https://api.predix.vip/vault/me | jq -e '.setupOpen == true and .authed == false'
+      - name: Vault refuses unsigned requests
+        run: |
+          c=$(curl -s -o /dev/null -w '%{http_code}' 'https://api.predix.vip/vault/records?kind=finance'); test "$c" = 401
+          c=$(curl -s -o /dev/null -w '%{http_code}' -X POST -H 'Origin: https://predix.vip' -H 'X-Vault: 1' -H 'Content-Type: application/json' -d '{}' https://api.predix.vip/vault/login/options); test "$c" = 403
+      - name: Vault grants no CORS to the public site
+        run: |
+          ! curl -s -D - -o /dev/null -H 'Origin: https://predix.vip' https://api.predix.vip/vault/me | grep -qi 'access-control-allow-origin'
+      - name: Encryption key is configured (bot-trap path, stores nothing)
+        run: |
+          curl -fsS -X POST -H 'Origin: https://predix.vip' -H 'Content-Type: application/json' \
+            -d '{"name":"smoke","email":"smoke@example.com","message":"smoke","website":"trap","t":1}' \
+            https://api.predix.vip/fly/inquiry | jq -e '.ok == true'
+      - name: Old API health
+        run: curl -fsS https://api.predix.vip/health | jq -e '.status == "ok"'
