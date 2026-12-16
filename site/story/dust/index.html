@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dust</title>
+<meta name="description" content="Gold offered and not taken: a poor man who walks past it with his eyes shut, and Raka and Banka of Pandharpur, who cover it with dust. Told in scroll-driven animation with verses of the Gita.">
+<meta property="og:title" content="Dust">
+<meta property="og:description" content="Gold and dust. Scroll to watch.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tiro+Devanagari+Sanskrit:ital@0;1&family=Bodoni+Moda:ital,opsz@1,6..96&display=swap" rel="stylesheet">
+<style>
+:root{--gold:#F2C46B;--gold-deep:#C8913A;--ink:#0E0B14;--saffron:#E8862E}
+*{box-sizing:border-box}
+html{background:var(--ink)}
+body{margin:0;background:var(--ink);color:#FFF4DE;font-family:'Tiro Devanagari Sanskrit',serif;overflow-x:hidden}
+/* the scroll track: its height is the film's length */
+#track{position:relative;height:9000vh;pointer-events:none}
+#stage{position:fixed;inset:0;width:100%;height:100%;display:block}
+/* chapter name: Sanskrit only */
+#chapter{position:fixed;left:50%;top:6vh;transform:translateX(-50%);text-align:center;pointer-events:none;opacity:0;transition:opacity .6s}
+#chapter .n{display:block;font-size:clamp(.95rem,2vw,1.15rem);letter-spacing:.12em;color:var(--gold-deep)}
+#chapter .t{display:block;font-size:clamp(1.5rem,4.2vw,2.6rem);color:var(--gold);text-shadow:0 2px 24px rgba(0,0,0,.6)}
+/* verses: the only words in the film; each one opens its page on the Gita site */
+#verses a,#verses p{position:fixed;left:50%;transform:translate(-50%,0);width:min(92vw,980px);text-align:center;text-decoration:none;color:#FFF1D2;
+  font-size:clamp(1.15rem,3.1vw,2.15rem);line-height:1.65;white-space:pre-line;opacity:0;pointer-events:none;
+  text-shadow:0 2px 18px rgba(0,0,0,.85),0 0 40px rgba(0,0,0,.6);border-radius:18px;padding:.4em .6em;transition:background .25s;z-index:2}
+#verses a.on{pointer-events:auto}
+#verses p{margin:0;font-family:'Bodoni Moda',serif;font-style:italic;font-size:clamp(1.5rem,4vw,2.8rem)}
+#verses p.saying{font-family:'Tiro Devanagari Sanskrit',serif;font-style:normal;font-size:clamp(1.4rem,3.6vw,2.4rem);color:#FFF1D2}
+#verses p .ref{font-size:.42em;font-style:normal;letter-spacing:.14em}
+#verses a:hover,#verses a:focus-visible{background:rgba(242,196,107,.08);outline:none}
+#verses a:focus-visible{box-shadow:0 0 0 2px var(--gold)}
+#verses .ref{display:block;font-size:.55em;letter-spacing:.2em;color:var(--gold-deep);margin-top:.5em}
+#verses .low{bottom:9vh}
+#verses .mid{top:50%;transform:translate(-50%,-50%)}
+#verses .high{top:24vh}
+/* chapter rail */
+#rail{position:fixed;right:max(10px,1.4vw);top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:6px;z-index:3}
+#rail button{all:unset;cursor:pointer;width:22px;height:22px;display:grid;place-items:center;font-size:.72rem;color:rgba(255,241,210,.35);border-radius:50%;font-family:inherit}
+#rail button:hover{color:var(--gold)}
+#rail button[aria-current="true"]{color:var(--ink);background:var(--gold)}
+#rail button:focus-visible{outline:2px solid var(--gold)}
+/* scroll cue and corners: glyphs, not words */
+#cue{position:fixed;left:50%;bottom:4vh;transform:translateX(-50%);width:26px;height:42px;border:2px solid rgba(255,241,210,.5);border-radius:14px;transition:opacity .5s}
+#cue::after{content:"";position:absolute;left:50%;top:8px;width:4px;height:8px;margin-left:-2px;border-radius:2px;background:var(--gold);animation:cue 1.8s infinite}
+@keyframes cue{0%{transform:translateY(0);opacity:1}70%{transform:translateY(14px);opacity:0}100%{opacity:0}}
+#home,#again{position:fixed;top:16px;left:16px;z-index:3;color:rgba(255,241,210,.55);text-decoration:none;font-size:1.4rem;line-height:1;padding:6px 10px;border-radius:10px}
+#home:hover,#again:hover{color:var(--gold)}
+#again{top:auto;bottom:16px;left:50%;transform:translateX(-50%);font-size:1.6rem;opacity:0;pointer-events:none;transition:opacity .6s;background:none;border:0;cursor:pointer;font-family:inherit}
+#again.on{opacity:1;pointer-events:auto}
+#grain{position:fixed;inset:0;pointer-events:none;opacity:.07;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+@media (max-width:640px){
+  #rail{gap:2px;right:4px}
+  #rail button{width:18px;height:18px;font-size:.62rem}
+  #verses a,#verses p{width:88vw}
+}
+@media (prefers-reduced-motion:reduce){#cue::after{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="stage" aria-label="Animated film: a poor man walks past gold with his eyes shut, and the potter Raka and his wife Banka cover gold with dust"></canvas>
+<div id="grain" aria-hidden="true"></div>
+<a id="home" href="/" aria-label="predix.vip">⌂</a>
+<div id="verses"></div>
+<div id="cue" aria-hidden="true"></div>
+<button id="again" aria-label="Watch again">↺</button>
+<div id="track"></div>
+<script src="film.js"></script>
+</body>
+</html>

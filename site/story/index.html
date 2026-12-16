@@ -34,6 +34,7 @@ a.home{position:fixed;top:16px;left:16px;color:rgba(255,241,210,.55);text-decora
 <div class="reel">
   <a class="poster" href="gita/"><canvas id="p1" aria-hidden="true"></canvas><span class="t" lang="sa">श्रीमद्भगवद्गीता</span></a>
   <a class="poster" href="richness/"><canvas id="p3" aria-hidden="true"></canvas><span class="t rich">Richness</span></a>
+  <a class="poster" href="dust/"><canvas id="p4" aria-hidden="true"></canvas><span class="t rich">Dust</span></a>
   <div class="poster soon" aria-label="A new story, coming soon"><canvas id="p2" aria-hidden="true"></canvas><span class="t">Coming</span></div>
 </div>
 <script>
@@ -70,6 +71,17 @@ poster('p3', (c, w, h, t) => {
   c.fillStyle = '#F2C46B'; c.beginPath(); c.ellipse(w*.3, h*.68 + s1, w*.028*Math.abs(Math.cos(t*2)) + 1, w*.028, 0, 0, 7); c.fill();
   const f = .9 + .1*Math.sin(t*3), gl = c.createRadialGradient(w*.44, h*.66, 0, w*.44, h*.66, w*.12); gl.addColorStop(0, 'rgba(255,250,230,.7)'); gl.addColorStop(1, 'rgba(255,250,230,0)'); c.fillStyle = gl; c.fillRect(0, 0, w, h);
   c.fillStyle = '#FFF8E4'; c.beginPath(); c.ellipse(w*.44, h*.66, 3*f, 8*f, 0, 0, 7); c.fill();
+});
+poster('p4', (c, w, h, t) => {
+  // a dusty path at first light, and one small mound with a glint of gold inside it
+  let g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#8AB0A0'); g.addColorStop(.55, '#E8D8A8'); g.addColorStop(.56, '#5A6A3A'); g.addColorStop(1, '#3A3020'); c.fillStyle = g; c.fillRect(0, 0, w, h);
+  c.save(); c.globalCompositeOperation = 'lighter'; c.fillStyle = 'rgba(255,240,190,.08)'; for(let i=0;i<4;i++){ c.beginPath(); c.moveTo(w*(.1 + i*.22), 0); c.lineTo(w*(.18 + i*.22), 0); c.lineTo(w*(.4 + i*.22), h*.72); c.lineTo(w*(.3 + i*.22), h*.72); c.fill(); } c.restore();
+  c.fillStyle = '#C9A878'; c.beginPath(); c.moveTo(0, h*.74); c.quadraticCurveTo(w/2, h*.66, w, h*.72); c.lineTo(w, h*.82); c.quadraticCurveTo(w/2, h*.78, 0, h*.86); c.fill();
+  const mx = w*.55, my = h*.75, tw = .5 + .5*Math.sin(t*2.2);
+  const gl = c.createRadialGradient(mx, my - 6, 0, mx, my - 6, w*.12); gl.addColorStop(0, `rgba(255,214,120,${.35 + .2*tw})`); gl.addColorStop(1, 'rgba(255,214,120,0)'); c.fillStyle = gl; c.fillRect(0, 0, w, h);
+  c.fillStyle = '#C9A878'; c.beginPath(); c.ellipse(mx, my, w*.09, w*.055, 0, Math.PI, 7); c.fill(); c.fillStyle = 'rgba(110,80,50,.25)'; c.fillRect(mx - w*.09, my - 2, w*.18, 3);
+  c.fillStyle = `rgba(255,236,170,${tw})`; c.beginPath(); c.moveTo(mx + 4, my - 22 - 7*tw); c.lineTo(mx + 6, my - 22); c.lineTo(mx + 4, my - 22 + 7*tw); c.lineTo(mx + 2, my - 22); c.fill();
+  for(let i=0;i<5;i++){ c.fillStyle = 'rgba(90,64,40,.35)'; c.beginPath(); c.ellipse(w*(.12 + i*.07), h*(.8 - i*.012), 4, 2, 0, 0, 7); c.fill(); }
 });
 poster('p2', (c, w, h, t) => {
   const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#16233A'); g.addColorStop(1, '#2F7F86'); c.fillStyle = g; c.fillRect(0, 0, w, h);
