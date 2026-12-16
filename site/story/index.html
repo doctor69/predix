@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stories</title>
+<meta name="description" content="Stories told in scroll-driven animation, without captions.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tiro+Devanagari+Sanskrit&family=Bodoni+Moda:ital,opsz@1,6..96&display=swap" rel="stylesheet">
+<style>
+:root{--gold:#F2C46B;--ink:#0E0B14}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--ink);color:#FFF4DE;font-family:'Tiro Devanagari Sanskrit',serif;display:flex;flex-direction:column;align-items:center;padding:12vh 20px 10vh}
+h1{font-family:'Bodoni Moda',serif;font-style:italic;font-weight:400;font-size:clamp(2.6rem,7vw,4.4rem);margin:0 0 .2em;color:var(--gold)}
+p{margin:0 0 9vh;color:rgba(255,244,222,.6);font-family:'Bodoni Moda',serif;font-style:italic;font-size:1.1rem;text-align:center}
+.reel{display:flex;gap:28px;flex-wrap:wrap;justify-content:center}
+.poster{position:relative;width:min(300px,82vw);aspect-ratio:2/3;border-radius:16px;overflow:hidden;text-decoration:none;color:inherit;display:flex;align-items:flex-end;justify-content:center;padding-bottom:26px;
+  box-shadow:0 30px 60px -30px rgba(0,0,0,.9);transition:transform .35s}
+.poster:hover,.poster:focus-visible{transform:translateY(-6px)}
+.poster:focus-visible{outline:2px solid var(--gold);outline-offset:4px}
+.poster canvas{position:absolute;inset:0;width:100%;height:100%}
+.poster .t{position:relative;font-size:1.6rem;color:var(--gold);text-shadow:0 2px 14px rgba(0,0,0,.8)}
+.poster.soon{opacity:.45;pointer-events:none}
+.poster.soon .t{font-family:'Bodoni Moda',serif;font-style:italic;font-size:1.2rem;color:#FFF4DE}
+a.home{position:fixed;top:16px;left:16px;color:rgba(255,241,210,.55);text-decoration:none;font-size:1.4rem}
+</style>
+</head>
+<body>
+<a class="home" href="/" aria-label="predix.vip">⌂</a>
+<h1>Stories</h1>
+<p>Scroll to watch. No captions.</p>
+<div class="reel">
+  <a class="poster" href="gita/"><canvas id="p1" aria-hidden="true"></canvas><span class="t" lang="sa">श्रीमद्भगवद्गीता</span></a>
+  <div class="poster soon" aria-label="A new story, coming soon"><canvas id="p2" aria-hidden="true"></canvas><span class="t">Coming</span></div>
+</div>
+<script>
+// tiny animated posters, drawn like the films themselves
+function poster(id, draw){ const cv = document.getElementById(id), c = cv.getContext('2d'); const d = Math.min(devicePixelRatio || 1, 2);
+  function size(){ const r = cv.getBoundingClientRect(); cv.width = r.width*d; cv.height = r.height*d; }
+  size(); addEventListener('resize', size);
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  (function loop(now){ c.setTransform(d, 0, 0, d, 0, 0); draw(c, cv.width/d, cv.height/d, still ? 0 : now/1000); requestAnimationFrame(loop); })(0); }
+poster('p1', (c, w, h, t) => {
+  const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#241B3A'); g.addColorStop(.55, '#8A4B52'); g.addColorStop(.7, '#E9A35F'); g.addColorStop(1, '#4A2E1C'); c.fillStyle = g; c.fillRect(0, 0, w, h);
+  const sg = c.createRadialGradient(w/2, h*.62, 0, w/2, h*.62, w*.7); sg.addColorStop(0, 'rgba(255,214,140,.7)'); sg.addColorStop(1, 'rgba(255,214,140,0)'); c.fillStyle = sg; c.fillRect(0, 0, w, h);
+  c.fillStyle = '#FFE2AE'; c.beginPath(); c.arc(w/2, h*.62, w*.12, 0, 7); c.fill();
+  c.fillStyle = '#1B1218';
+  const gy = h*.7; c.fillRect(0, gy, w, h - gy);
+  // chariot silhouette against the sun, horses rearing
+  const x = w*.38, s = w/300;
+  c.beginPath(); c.arc(x, gy - 22*s, 22*s, 0, 7); c.fill(); c.fillRect(x - 40*s, gy - 52*s, 84*s, 12*s);
+  c.fillRect(x - 30*s, gy - 100*s, 10*s, 50*s); c.beginPath(); c.arc(x - 25*s, gy - 108*s, 8*s, 0, 7); c.fill();
+  c.fillRect(x + 10*s, gy - 96*s, 10*s, 46*s); c.beginPath(); c.arc(x + 15*s, gy - 104*s, 8*s, 0, 7); c.fill();
+  c.fillRect(x - 46*s, gy - 170*s, 3*s, 120*s); c.beginPath(); c.moveTo(x - 43*s, gy - 170*s); for(let i=0;i<=6;i++) c.lineTo(x - 43*s + i*5*s, gy - 170*s + Math.sin(t*4 - i)*2*s); c.lineTo(x - 13*s, gy - 150*s); c.lineTo(x - 43*s, gy - 150*s); c.fill();
+  for(let i=0;i<2;i++){ const hx = x + (70 + i*22)*s, ph = t*6 + i; c.beginPath(); c.ellipse(hx, gy - 50*s, 26*s, 11*s, -.2, 0, 7); c.fill(); c.beginPath(); c.moveTo(hx + 16*s, gy - 56*s); c.lineTo(hx + 30*s, gy - 82*s); c.lineTo(hx + 40*s, gy - 76*s); c.lineTo(hx + 26*s, gy - 48*s); c.fill(); c.lineWidth = 4*s; c.strokeStyle = '#1B1218'; c.beginPath(); c.moveTo(hx - 16*s, gy - 44*s); c.lineTo(hx - 20*s - Math.sin(ph)*6*s, gy); c.moveTo(hx + 14*s, gy - 44*s); c.lineTo(hx + 22*s + Math.sin(ph)*8*s, gy - 8*s); c.stroke(); }
+});
+poster('p2', (c, w, h, t) => {
+  const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#16233A'); g.addColorStop(1, '#2F7F86'); c.fillStyle = g; c.fillRect(0, 0, w, h);
+  c.strokeStyle = 'rgba(255,255,255,.25)'; for(let i=0;i<5;i++){ c.beginPath(); for(let x=0;x<=w;x+=10) c.lineTo(x, h*.62 + i*18 + Math.sin(x*.04 + t + i)*3); c.stroke(); }
+  const bx = w/2 + Math.sin(t*.6)*10, by = h*.6 + Math.sin(t*1.2)*3; c.fillStyle = '#FFF4DE';
+  c.beginPath(); c.moveTo(bx - 40, by); c.lineTo(bx + 40, by); c.lineTo(bx + 28, by + 14); c.lineTo(bx - 28, by + 14); c.fill(); c.beginPath(); c.moveTo(bx, by - 40); c.lineTo(bx, by); c.lineTo(bx - 22, by); c.fill(); c.beginPath(); c.moveTo(bx, by - 32); c.lineTo(bx, by); c.lineTo(bx + 20, by); c.fill();
+});
+</script>
+</body>
+</html>
