@@ -22,6 +22,7 @@ p{margin:0 0 9vh;color:rgba(255,244,222,.6);font-family:'Bodoni Moda',serif;font
 .poster canvas{position:absolute;inset:0;width:100%;height:100%}
 .poster .t{position:relative;font-size:1.6rem;color:var(--gold);text-shadow:0 2px 14px rgba(0,0,0,.8)}
 .poster.soon{opacity:.45;pointer-events:none}
+.poster .t.rich{font-family:'Bodoni Moda',serif;font-style:italic}
 .poster.soon .t{font-family:'Bodoni Moda',serif;font-style:italic;font-size:1.2rem;color:#FFF4DE}
 a.home{position:fixed;top:16px;left:16px;color:rgba(255,241,210,.55);text-decoration:none;font-size:1.4rem}
 </style>
@@ -32,6 +33,7 @@ a.home{position:fixed;top:16px;left:16px;color:rgba(255,241,210,.55);text-decora
 <p>Scroll to watch. No captions.</p>
 <div class="reel">
   <a class="poster" href="gita/"><canvas id="p1" aria-hidden="true"></canvas><span class="t" lang="sa">श्रीमद्भगवद्गीता</span></a>
+  <a class="poster" href="richness/"><canvas id="p3" aria-hidden="true"></canvas><span class="t rich">Richness</span></a>
   <div class="poster soon" aria-label="A new story, coming soon"><canvas id="p2" aria-hidden="true"></canvas><span class="t">Coming</span></div>
 </div>
 <script>
@@ -54,6 +56,20 @@ poster('p1', (c, w, h, t) => {
   c.fillRect(x + 10*s, gy - 96*s, 10*s, 46*s); c.beginPath(); c.arc(x + 15*s, gy - 104*s, 8*s, 0, 7); c.fill();
   c.fillRect(x - 46*s, gy - 170*s, 3*s, 120*s); c.beginPath(); c.moveTo(x - 43*s, gy - 170*s); for(let i=0;i<=6;i++) c.lineTo(x - 43*s + i*5*s, gy - 170*s + Math.sin(t*4 - i)*2*s); c.lineTo(x - 13*s, gy - 150*s); c.lineTo(x - 43*s, gy - 150*s); c.fill();
   for(let i=0;i<2;i++){ const hx = x + (70 + i*22)*s, ph = t*6 + i; c.beginPath(); c.ellipse(hx, gy - 50*s, 26*s, 11*s, -.2, 0, 7); c.fill(); c.beginPath(); c.moveTo(hx + 16*s, gy - 56*s); c.lineTo(hx + 30*s, gy - 82*s); c.lineTo(hx + 40*s, gy - 76*s); c.lineTo(hx + 26*s, gy - 48*s); c.fill(); c.lineWidth = 4*s; c.strokeStyle = '#1B1218'; c.beginPath(); c.moveTo(hx - 16*s, gy - 44*s); c.lineTo(hx - 20*s - Math.sin(ph)*6*s, gy); c.moveTo(hx + 14*s, gy - 44*s); c.lineTo(hx + 22*s + Math.sin(ph)*8*s, gy - 8*s); c.stroke(); }
+});
+poster('p3', (c, w, h, t) => {
+  // a window on the sea, a guitar leaning on a chair, and two lights: a gold coin on a thread, and a white flame that has none
+  c.fillStyle = '#2A1C16'; c.fillRect(0, 0, w, h);
+  const wx = w*.18, wy = h*.12, ww = w*.64, wh = h*.42;
+  let g = c.createLinearGradient(0, wy, 0, wy + wh); g.addColorStop(0, '#7FB4E0'); g.addColorStop(.55, '#F4E2BC'); g.addColorStop(.56, '#2E8AA8'); g.addColorStop(.8, '#1E5A70'); g.addColorStop(.81, '#E8D2A0'); g.addColorStop(1, '#E8D2A0'); c.fillStyle = g; c.fillRect(wx, wy, ww, wh);
+  c.strokeStyle = '#1A100A'; c.lineWidth = 6; c.strokeRect(wx, wy, ww, wh); c.beginPath(); c.moveTo(w/2, wy); c.lineTo(w/2, wy + wh); c.stroke();
+  c.save(); c.globalCompositeOperation = 'lighter'; c.fillStyle = 'rgba(255,224,160,.12)'; c.beginPath(); c.moveTo(wx, wy + wh); c.lineTo(wx + ww, wy + wh); c.lineTo(w*.9, h); c.lineTo(w*.1, h); c.fill(); c.restore();
+  const cx = w*.62, cy = h*.82; c.strokeStyle = '#3A2216'; c.lineWidth = 4; c.beginPath(); c.moveTo(cx, cy); c.lineTo(cx, cy - h*.12); c.lineTo(cx + w*.14, cy - h*.12); c.lineTo(cx + w*.14, cy); c.moveTo(cx + w*.14, cy - h*.12); c.lineTo(cx + w*.16, cy - h*.28); c.stroke();
+  c.save(); c.translate(cx + w*.06, cy - h*.04); c.rotate(-.35); c.fillStyle = '#4A2812'; c.fillRect(-3, -h*.26, 6, h*.2); c.fillStyle = '#C8823A'; c.beginPath(); c.ellipse(0, 0, w*.07, w*.065, 0, 0, 7); c.ellipse(0, -w*.09, w*.055, w*.05, 0, 0, 7); c.fill(); c.fillStyle = '#2A160A'; c.beginPath(); c.arc(0, -w*.045, w*.018, 0, 7); c.fill(); c.restore();
+  const s1 = Math.sin(t*1.2)*4; c.strokeStyle = 'rgba(255,214,120,.6)'; c.lineWidth = 1; c.beginPath(); c.moveTo(w*.3, 0); c.lineTo(w*.3, h*.66 + s1); c.stroke();
+  c.fillStyle = '#F2C46B'; c.beginPath(); c.ellipse(w*.3, h*.68 + s1, w*.028*Math.abs(Math.cos(t*2)) + 1, w*.028, 0, 0, 7); c.fill();
+  const f = .9 + .1*Math.sin(t*3), gl = c.createRadialGradient(w*.44, h*.66, 0, w*.44, h*.66, w*.12); gl.addColorStop(0, 'rgba(255,250,230,.7)'); gl.addColorStop(1, 'rgba(255,250,230,0)'); c.fillStyle = gl; c.fillRect(0, 0, w, h);
+  c.fillStyle = '#FFF8E4'; c.beginPath(); c.ellipse(w*.44, h*.66, 3*f, 8*f, 0, 0, 7); c.fill();
 });
 poster('p2', (c, w, h, t) => {
   const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#16233A'); g.addColorStop(1, '#2F7F86'); c.fillStyle = g; c.fillRect(0, 0, w, h);
