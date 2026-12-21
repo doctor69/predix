@@ -7,13 +7,13 @@
 <meta name="description" content="Saket Sharma, senior full stack software engineer. Eight years building payment systems at Mastercard, Visa and State Street in Java, Spring Boot, React and AWS.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,600;1,6..96,400;1,6..96,500&family=Karla:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..600&family=Karla:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root{
   --sky:#CFE6F5; --sky-deep:#9FC9E6; --blush:#F7D9DE; --rhodo:#C8374F; --rhodo-soft:#E98C9C;
   --pond:#2F7F86; --pond-deep:#1F5E66; --leaf:#5E9B62; --ink:#26304D; --ink-soft:#56607C;
   --paper:#FBFCFE; --line:#DCE6EF; --gold:#E9B44C;
-  --display:'Bodoni Moda', 'Didot', Georgia, serif;
+  --display:'Newsreader', Georgia, serif;
   --body:'Karla', system-ui, sans-serif;
 }
 *{box-sizing:border-box}
@@ -75,7 +75,7 @@ body.everest .name,body.everest .tagline,body.everest .aka{color:#FFFFFF;text-sh
 body.everest .hint,body.everest .boat{display:none}
 body.dusk .tagline,body.dusk .aka{text-shadow:0 1px 12px rgba(40,30,80,.55)}
 .name .swash{display:inline-block;color:var(--rhodo);font-style:normal;transform:translateY(-.08em)}
-.aka{font-family:var(--display);font-style:italic;font-size:clamp(1.5rem,3.4vw,2.4rem);color:var(--pond-deep);margin:.35em 0 0 .12em;line-height:1.1;transition:color 1.6s}
+.aka{font-family:var(--display);font-style:italic;font-weight:500;font-size:clamp(1.5rem,3.4vw,2.4rem);color:var(--pond-deep);margin:.35em 0 0 .12em;line-height:1.1;transition:color 1.6s}
 body.dusk .aka{color:#FCE8EC}
 .tagline{font-size:clamp(1.05rem,2vw,1.3rem);max-width:34ch;margin:1rem 0 2rem;color:var(--ink);transition:color 1.6s}
 .btns{display:flex;gap:14px;flex-wrap:wrap}
@@ -93,13 +93,13 @@ body.dusk .aka{color:#FCE8EC}
 /* ---------- ABOUT ---------- */
 .about{display:grid;grid-template-columns:1.1fr .9fr;gap:64px;align-items:center}
 .about p{max-width:56ch}
-.about .pull{font-family:var(--display);font-size:clamp(1.6rem,3vw,2.2rem);line-height:1.25;font-style:italic;color:var(--pond-deep);margin:0;border-left:3px solid var(--rhodo-soft);padding-left:24px}
+.about .pull{font-family:var(--display);font-weight:500;font-size:clamp(1.6rem,3vw,2.2rem);line-height:1.25;font-style:italic;color:var(--pond-deep);margin:0;border-left:3px solid var(--rhodo-soft);padding-left:24px}
 
 /* ---------- WORK ---------- */
 .work{}
 .stats{display:flex;flex-wrap:wrap;gap:12px 48px;margin:0 0 56px;padding:22px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 .stats div{display:flex;align-items:baseline;gap:10px}
-.stats dt{font-family:var(--display);font-style:italic;font-size:2.1rem;color:var(--pond-deep);line-height:1}
+.stats dt{font-family:var(--display);font-style:italic;font-weight:500;font-size:2.1rem;color:var(--pond-deep);line-height:1}
 .stats dd{margin:0;color:var(--ink-soft);font-size:.98rem}
 .timeline{list-style:none;margin:0;padding:0 0 0 2px;border-left:2px solid #D7E3EC}
 .job{position:relative;padding:0 0 56px 40px;max-width:820px}
@@ -1001,7 +1001,7 @@ addEventListener('keydown',e=>{
   addEventListener('keydown',e=>{ if(!run) return; if(e.key==='ArrowLeft'){leaf.x-=34;e.preventDefault();} if(e.key==='ArrowRight'){leaf.x+=34;e.preventDefault();} });
   function idle(){
     c.clearRect(0,0,CW,CH); drawLeaf();
-    c.fillStyle='#26304D'; c.font='italic 38px "Bodoni Moda", serif'; c.textAlign='center'; c.fillText(time>0?`${score} drops caught`:'Tap to begin',CW/2,CH/2-10);
+    c.fillStyle='#26304D'; c.font='italic 38px "Newsreader", serif'; c.textAlign='center'; c.fillText(time>0?`${score} drops caught`:'Tap to begin',CW/2,CH/2-10);
     c.font='18px Karla, sans-serif'; c.fillStyle='#56607C'; c.fillText(time>0?'Tap or press Start to play again':'Mouse, finger or arrow keys',CW/2,CH/2+26);
   }
   function drawLeaf(){
@@ -1150,7 +1150,7 @@ if(window.gsap && !reduce){
         this.cameras.main.shake(250,0.01);
         if(this.score>best){ best=this.score; try{localStorage.setItem('bgBest',best);}catch(e){} $('#bgBest').textContent='Best '+best; }
         this.add.rectangle(400,225,800,450,0x26304D,.45);
-        this.add.text(400,200,`${this.score} petals`,{fontFamily:'Bodoni Moda',fontStyle:'italic',fontSize:'52px',color:'#ffffff'}).setOrigin(.5);
+        this.add.text(400,200,`${this.score} petals`,{fontFamily:'Newsreader',fontStyle:'italic',fontSize:'52px',color:'#ffffff'}).setOrigin(.5);
         this.add.text(400,256,'Tap to sail again',{fontFamily:'Karla',fontSize:'20px',color:'#F7D9DE'}).setOrigin(.5);
       }
     }
@@ -1208,7 +1208,7 @@ function drawPlanes(t, dusk){
       for(let k=0;k<=8;k++){ const xx = bx + bw - k*bw/8; sx.lineTo(xx, -9 + Math.sin(t/120 + k)*2*(k/8)); }
       for(let k=8;k>=0;k--){ const xx = bx + bw - k*bw/8; sx.lineTo(xx, 9 + Math.sin(t/120 + k)*2*(k/8)); }
       sx.closePath(); sx.fill(); sx.stroke();
-      sx.save(); sx.scale(p.dir, 1); sx.fillStyle = '#C8374F'; sx.font = 'italic 600 13px "Bodoni Moda", serif'; sx.textAlign = 'center'; sx.textBaseline = 'middle';
+      sx.save(); sx.scale(p.dir, 1); sx.fillStyle = '#C8374F'; sx.font = 'italic 600 13px "Newsreader", serif'; sx.textAlign = 'center'; sx.textBaseline = 'middle';
       sx.fillText(p.text, (bx + bw/2) * p.dir, 1); sx.restore();
       // the biplane
       sx.fillStyle = '#C8374F'; sx.beginPath(); sx.moveTo(18,-2); sx.quadraticCurveTo(22,4,16,6); sx.lineTo(-24,4); sx.lineTo(-32,-6); sx.lineTo(-26,-4); sx.lineTo(-20,-2); sx.closePath(); sx.fill();
@@ -1344,7 +1344,7 @@ function railFrame(t){
 }
 if(!reduce) requestAnimationFrame(railFrame);
 
-console.log('%c🪷 Namaste, curious one.','font:italic 22px "Bodoni Moda",serif;color:#C8374F');
+console.log('%c🪷 Namaste, curious one.','font:italic 22px "Newsreader",serif;color:#C8374F');
 console.log('%cThere are 6 easter eggs on this page. Try typing a greeting, or poke the sun.','font:14px Karla;color:#2F7F86');
 </script>
 </body>
