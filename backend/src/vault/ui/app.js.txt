@@ -253,7 +253,7 @@
       [money(sum(debts)), `Total owed${unknownDebts ? ` (${unknownDebts} without a balance)` : ''}`],
       [money(sum(assets)), 'Assets with a value entered'],
       [money(loanPay), 'Monthly debt payments'],
-      [income || expenses ? money(income - expenses - loanPay) : '—', 'Monthly left over (income − expenses − payments)'],
+      [income ? money(income - expenses - loanPay) : '—', 'Monthly left over (income − expenses − payments)'],
     ].map(([v, l]) => `<div class="total"><div class="v">${esc(v)}</div><div class="l">${esc(l)}</div></div>`).join('');
 
     const card = (m, extra = '') => `
@@ -406,7 +406,7 @@
       const records = Array.isArray(json) ? json : json.records;
       if (!Array.isArray(records)) throw new Error('The file needs a "records" list.');
       const r = await api('/vault/import', { method: 'POST', body: { records } });
-      msg.textContent = `Imported ${r.imported} items.`;
+      msg.textContent = `${r.added} added, ${r.updated} updated.`;
       await Promise.allSettled([loadJobs(), loadMoney(), loadInquiries()]);
     } catch (err) { msg.textContent = `Import failed: ${err.message}`; }
     e.target.value = '';

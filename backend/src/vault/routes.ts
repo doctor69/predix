@@ -395,21 +395,46 @@ priv.delete('/records/:id', async (c) => {
   return c.json({ ok: await stubOf(c).deleteRecord(c.req.param('id')) });
 });
 
-/** Bulk import: [{kind, data}] — used once to load starting data. */
+/** Fill blanks; replace existing values only when the incoming item is dated later. */
+export function mergeFinance(old: Record<string, unknown>, inc: Record<string, unknown>): Record<string, unknown> {
+  const blank = (v: unknown) => v === '' || v === null || v === undefined;
+  const newer = String(inc.asOf ?? '') > String(old.asOf ?? '');
+  const out = { ...old };
+  for (const [k, v] of Object.entries(inc)) if (!blank(v) && (blank(old[k]) || newer)) out[k] = v;
+  return out;
+}
+
+/** Bulk import: [{kind, data}].
+ * Finance items with the same type and name are updated, not duplicated: blanks are filled in,
+ * and filled fields change only when the imported item has a newer "as of" date. */
 priv.post('/import', async (c) => {
   const key = needKey(c); if (key instanceof Response) return key;
   const body = await c.req.json().catch(() => ({}));
   const items = Array.isArray(body.records) ? body.records.slice(0, 500) : [];
-  let n = 0;
-  for (const it of items) {
-    if (!KINDS.has(it?.kind) || typeof it?.data !== 'object' || !it.data) continue;
-    const id = randomId(it.kind);
-    const enc = await encryptJSON(key, it.data, `${id}|${it.kind}`);
-    await stubOf(c).putRecord(id, it.kind, enc.iv, enc.data);
-    n++;
+  let added = 0, updated = 0;
+  const nameKey = (d: Record<string, unknown>) => `${d.type}|${String(d.name ?? '').trim().toLowerCase()}`;
+  const known = new Map<string, { id: string; data: Record<string, unknown> }>();
+  if (items.some((it: any) => it?.kind === 'finance')) {
+    for (const r of await stubOf(c).listRecords('finance')) {
+      try {
+        const data = await decryptJSON(key, r.iv, r.data, `${r.id}|${r.kind}`) as Record<string, unknown>;
+        if (!known.has(nameKey(data))) known.set(nameKey(data), { id: r.id, data });
+      } catch { /* unreadable record: leave it alone */ }
+    }
   }
-  await stubOf(c).audit('import', ipOf(c), `${n} records`);
-  return c.json({ ok: true, imported: n });
+  for (const it of items) {
+    if (!KINDS.has(it?.kind) || typeof it?.data !== 'object' || !it.data || Array.isArray(it.data)) continue;
+    const match = it.kind === 'finance' ? known.get(nameKey(it.data)) : undefined;
+    const data = match ? mergeFinance(match.data, it.data) : it.data;
+    if (match && JSON.stringify(data) === JSON.stringify(match.data)) continue;
+    const id = match?.id ?? randomId(it.kind);
+    const enc = await encryptJSON(key, data, `${id}|${it.kind}`);
+    await stubOf(c).putRecord(id, it.kind, enc.iv, enc.data);
+    if (it.kind === 'finance') known.set(nameKey(data), { id, data });
+    if (match) updated++; else added++;
+  }
+  await stubOf(c).audit('import', ipOf(c), `${added} added, ${updated} updated`);
+  return c.json({ ok: true, imported: added + updated, added, updated });
 });
 
 /* ---------- automation: job ingest with an API key (no cookie) ---------- */
