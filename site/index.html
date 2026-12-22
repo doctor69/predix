@@ -563,7 +563,7 @@ let diyos = [], diyoLight = 0;
 /* ---------- Himalaya: rendered once from an eroded 3D terrain, one picture for day and one for dusk ---------- */
 let mtnCache = {}, mtnIn = 0;
 const mtnImg = {};
-function loadRange(key){ if(mtnImg[key]) return mtnImg[key]; const im = mtnImg[key] = new Image(); im.src = key === 'd' ? 'img/himalaya-dusk.webp' : 'img/himalaya-day.webp'; return im; }
+function loadRange(key){ if(mtnImg[key]) return mtnImg[key]; const im = mtnImg[key] = new Image(); im.src = 'img/' + { l:'himalaya-day', d:'himalaya-dusk', el:'everest-day', ed:'everest-dusk' }[key] + '.webp'; return im; }
 loadRange('l'); setTimeout(() => loadRange('d'), 4000);
 function seeded(n){ return () => (n = (n * 16807) % 2147483647) / 2147483647; }
 function mountainCanvas(dusk){
@@ -675,83 +675,48 @@ function drawDiyos(t, dusk){
 }
 /* ---------- Everest: the summit above a sea of clouds, in a gale ---------- */
 let everest = false, evr = null, snow = [], plume = [];
+// the left skyline of the rendered summit, as fractions of the picture's width, for the prayer flags to follow
+const RIDGE = [[.685,0],[.655,.034],[.615,.083],[.577,.131],[.538,.177],[.492,.231]];
 function buildEverest(){
-  const R = seeded(29), sumX = W < 700 ? W*0.8 : W*0.72, sumY = H*(W < 700 ? 0.72 : 0.47);
-  const ridge = [];
-  for(let x=-10; x<=W+10; x+=6){ // steep near the top, easing out: a real summit pyramid
-    const tl = Math.max(0, (sumX - x) / (sumX + 10)), tr = Math.max(0, (x - sumX) / (W - sumX + 10));
-    let y = x < sumX ? sumY + H*0.42*Math.pow(tl, 0.7) : sumY + H*0.36*Math.pow(tr, 0.65);
-    y += (Math.sin(x*0.09)*3 + Math.sin(x*0.031 + 2)*8) * Math.min(1, Math.abs(x-sumX)/60);
-    ridge.push([x, Math.max(sumY, y)]);
-  }
-  const far = [], n = Math.max(6, Math.round(W/140));
-  for(let i=0;i<n;i++) far.push({ x:(i+R())*W/n, h:H*(0.05+R()*0.09), w:W*(0.05+R()*0.05) });
-  const puffs = Array.from({length: Math.round(W/40)}, (_,i) => ({ x:i*40 + R()*30, y:H*0.76 + R()*H*0.05, r:30 + R()*50, v:0.05 + R()*0.08 }));
-  const mist = Array.from({length: Math.round(W/70)}, (_,i) => ({ x:i*70 + R()*40, y:H*0.95 + R()*H*0.05, r:40 + R()*60, v:0.15 + R()*0.15 }));
-  evr = { sumX, sumY, ridge, far, puffs, mist };
+  const im = loadRange('e' + (document.body.classList.contains('dusk') ? 'd' : 'l')); if(!im.complete || !im.naturalWidth) return;
+  const narrow = W < 700, ar = im.naturalWidth/im.naturalHeight, sumY = H*(narrow ? .6 : .42), h = Math.max((H - sumY)*1.02, W/ar), w = h*ar;
+  const x = Math.min(0, Math.max(W - w, W*(narrow ? .72 : .7) - w*.6855));
+  evr = { im, x, w, h, sumX: x + w*.6855, sumY };
 }
-function ridgeY(x){ const r = evr.ridge, i = Math.max(0, Math.min(r.length-1, Math.round((x+10)/6))); return r[i][1]; }
+function skyline(x){ const f = (x - evr.x)/evr.w; for(let k=1;k<RIDGE.length;k++) if(f >= RIDGE[k][0]){ const [a, ya] = RIDGE[k-1], [b, yb] = RIDGE[k], q = (a - f)/(a - b); return evr.sumY + (ya + (yb - ya)*Math.max(0, q))*evr.w; } return evr.sumY + RIDGE[RIDGE.length-1][1]*evr.w; }
 function drawEverest(t, dusk){
-  if(!evr) buildEverest();
-  const { sumX, sumY, ridge, far, puffs, mist } = evr, gale = storm > 0 ? 2 : 1;
-  // thin, deep sky
-  const g = sx.createLinearGradient(0,0,0,H);
-  if(dusk){ g.addColorStop(0,'#141238'); g.addColorStop(0.45,'#4B3C7A'); g.addColorStop(0.7,'#E9A3B4'); g.addColorStop(1,'#F6D3C6'); }
-  else { g.addColorStop(0,'#0F2A68'); g.addColorStop(0.5,'#2F64B8'); g.addColorStop(0.78,'#9DBFEA'); g.addColorStop(1,'#E3EEFA'); }
+  const g = sx.createLinearGradient(0,0,0,H); // thin, deep sky
+  if(dusk){ g.addColorStop(0,'#2A2560'); g.addColorStop(.34,'#7A5A98'); g.addColorStop(.58,'#F0A6AE'); g.addColorStop(.75,'#FBD8C4'); }
+  else { g.addColorStop(0,'#1B4A9E'); g.addColorStop(.35,'#4C8AD2'); g.addColorStop(.62,'#A9D0F0'); g.addColorStop(.8,'#E3F0FB'); }
   sx.fillStyle = g; sx.fillRect(0,0,W,H);
-  if(dusk) fireflies.forEach(f => { sx.fillStyle = `rgba(255,255,255,${0.3+0.5*Math.abs(Math.sin(f.p += 0.01))})`; sx.fillRect(f.x, f.y*0.6, 1.5, 1.5); });
-  // other giants poking through the clouds
-  for(const pk of far){
-    const by = H*0.79;
-    sx.fillStyle = dusk ? '#8E7FB8' : '#AFC4E2'; sx.beginPath(); sx.moveTo(pk.x - pk.w, by); sx.lineTo(pk.x, by - pk.h); sx.lineTo(pk.x + pk.w, by); sx.fill();
-    sx.fillStyle = dusk ? '#F7D9E6' : '#FFFFFF'; sx.beginPath(); sx.moveTo(pk.x - pk.w*0.35, by - pk.h*0.65); sx.lineTo(pk.x, by - pk.h); sx.lineTo(pk.x + pk.w*0.3, by - pk.h*0.7); sx.lineTo(pk.x + pk.w*0.1, by - pk.h*0.6); sx.fill();
-  }
+  if(dusk) fireflies.forEach(f => { sx.fillStyle = `rgba(255,255,255,${0.3+0.5*Math.abs(Math.sin(f.p += 0.01))})`; sx.fillRect(f.x, f.y*0.5, 1.5, 1.5); });
+  if(!evr) buildEverest(); if(!evr) return;
+  const { im, x, w, h, sumX, sumY } = evr, gale = storm > 0 ? 2 : 1;
   drawPlanes(t, dusk);
-  // sea of clouds
-  sx.fillStyle = dusk ? 'rgba(240,206,222,.95)' : 'rgba(232,240,250,.97)';
-  for(const c of puffs){ if(!reduce){ c.x += c.v*gale; if(c.x - c.r > W) c.x = -c.r; } sx.beginPath(); sx.arc(c.x, c.y, c.r, 0, 7); sx.fill(); }
-  sx.fillRect(0, H*0.8, W, H*0.2);
-  // the summit ridge
-  const path = new Path2D(); path.moveTo(-10, H); ridge.forEach(([x,y]) => path.lineTo(x,y)); path.lineTo(W+10, H); path.closePath();
-  sx.fillStyle = dusk ? '#F4DCE6' : '#F4F8FD'; sx.fill(path);
-  sx.save(); sx.clip(path);
-  sx.fillStyle = dusk ? '#8C7BB0' : '#8EA6CC'; // shadowed west face
-  sx.beginPath(); sx.moveTo(sumX, sumY); sx.lineTo(sumX - W*0.05, H); sx.lineTo(-10, H); sx.lineTo(-10, ridgeY(-10)); ridge.filter(([x]) => x < sumX).forEach(([x,y]) => sx.lineTo(x, y + 14)); sx.closePath(); sx.fill();
-  sx.fillStyle = dusk ? '#4E4566' : '#59627A'; // exposed rock bands
-  [[0.35,0.12],[0.55,0.2],[0.8,0.08]].forEach(([f,d]) => { const x = sumX*f, y = ridgeY(x) + H*d; sx.beginPath(); sx.moveTo(x-30,y); sx.lineTo(x-6,y-12); sx.lineTo(x+26,y-4); sx.lineTo(x+14,y+8); sx.fill(); });
-  sx.strokeStyle = 'rgba(255,255,255,.6)'; sx.lineWidth = 1; // wind-carved snow lines
-  for(let i=0;i<6;i++){ const x0 = sumX + 20 + i*40, y0 = ridgeY(x0) + 20 + i*6; sx.beginPath(); sx.moveTo(x0, y0); sx.quadraticCurveTo(x0+40, y0-6, x0+90, y0+4); sx.stroke(); }
-  sx.restore();
-  sx.strokeStyle = 'rgba(40,60,110,.25)'; sx.lineWidth = 1.5; sx.beginPath(); ridge.forEach(([x,y],i) => i ? sx.lineTo(x,y) : sx.moveTo(x,y)); sx.stroke();
+  sx.drawImage(im, x, sumY, w, h);
+  // wisps sliding over the sea of cloud
+  for(let i=0;i<5;i++){ const cw = 300 + i*90, cx = ((i*W*.31 + t*(.012 + i*.004)*gale) % (W + cw*2)) - cw; sx.globalAlpha = .5; sx.drawImage(cloudSprite(dusk ? 'dusk' : 'day', i % 4), cx, sumY + (H - sumY)*(.42 + i*.1), cw, cw*.4); } sx.globalAlpha = 1;
   // prayer flags from the pole down the ridge
-  const poleX = sumX + 6, baseY = sumY + 6, endX = Math.max(30, sumX - W*0.3), endY = ridgeY(endX) - 4;
-  const startY = baseY - flag.poleH*0.55, cols = ['#1E5EB8','#FFFFFF','#D7263D','#2E9E4F','#F2C230'];
-  const nF = Math.round((poleX - endX) / 22);
-  sx.strokeStyle = 'rgba(60,60,70,.8)'; sx.lineWidth = 1; sx.beginPath();
-  const pt = f => { const x = poleX + (endX - poleX)*f, y = startY + (endY - startY)*f + Math.sin(f*Math.PI)*28; return [x, y]; };
-  for(let i=0;i<=30;i++){ const [x,y] = pt(i/30); i ? sx.lineTo(x,y) : sx.moveTo(x,y); } sx.stroke();
-  for(let i=1;i<nF;i++){
-    const [x,y] = pt(i/nF), fl = reduce ? 0.6 : 0.6 + 0.35*Math.sin(t/(storm ? 60 : 110) + i*1.3), w = 13, h = 16;
-    sx.fillStyle = cols[i % 5]; sx.beginPath(); sx.moveTo(x - w/2, y); sx.lineTo(x + w/2, y);
-    sx.lineTo(x + w/2 + h*fl*gale*0.9, y + h*(1 - fl*0.35)); sx.lineTo(x - w/2 + h*fl*gale*0.9, y + h*(1 - fl*0.35)); sx.closePath(); sx.fill();
-    if(cols[i % 5] === '#FFFFFF'){ sx.strokeStyle = 'rgba(0,0,0,.12)'; sx.stroke(); }
-  }
+  const poleX = sumX + 2, baseY = sumY + 8, endX = Math.max(24, sumX - Math.min(W*.24, w*.18)), endY = skyline(endX) - 2;
+  const startY = baseY - flag.poleH*0.5, cols = ['#1E5EB8','#FFFFFF','#D7263D','#2E9E4F','#F2C230'], nF = Math.max(6, Math.round((poleX - endX) / 20));
+  const pt = f => [poleX + (endX - poleX)*f, startY + (endY - startY)*f + Math.sin(f*Math.PI)*20];
+  sx.strokeStyle = 'rgba(40,40,56,.8)'; sx.lineWidth = 1; sx.beginPath(); for(let i=0;i<=30;i++){ const [a,b] = pt(i/30); i ? sx.lineTo(a,b) : sx.moveTo(a,b); } sx.stroke();
+  for(let i=1;i<nF;i++){ const [a,b] = pt(i/nF), fl = reduce ? 0.6 : 0.6 + 0.35*Math.sin(t/(storm ? 60 : 110) + i*1.3), fw = 12, fh = 15;
+    sx.fillStyle = cols[i % 5]; sx.beginPath(); sx.moveTo(a - fw/2, b); sx.lineTo(a + fw/2, b); sx.lineTo(a + fw/2 + fh*fl*gale*0.9, b + fh*(1 - fl*0.35)); sx.lineTo(a - fw/2 + fh*fl*gale*0.9, b + fh*(1 - fl*0.35)); sx.closePath(); sx.fill(); }
   drawFlag(t, poleX, baseY, true);
-  // spindrift streaming off the summit
-  if(!reduce) for(let i=0;i<3*gale;i++) plume.push({ x:sumX + Math.random()*10, y:sumY - Math.random()*8, vx:2 + Math.random()*3*gale, vy:-0.4 - Math.random()*0.6, r:6 + Math.random()*10, a:0.35 });
-  for(let i=plume.length-1;i>=0;i--){ const p = plume[i]; p.x += p.vx; p.y += p.vy; p.vy += 0.008; p.r += 0.35; p.a -= 0.004;
-    if(p.a <= 0 || p.x > W + 60){ plume.splice(i,1); continue; }
-    sx.fillStyle = `rgba(255,255,255,${p.a})`; sx.beginPath(); sx.arc(p.x, p.y, p.r, 0, 7); sx.fill(); }
+  // the famous plume: snow torn off the summit by the jet stream
+  if(!reduce) for(let i=0;i<2*gale;i++) plume.push({ x:sumX + Math.random()*16, y:sumY + 4 - Math.random()*8, vx:2 + Math.random()*3*gale, vy:-0.3 - Math.random()*0.5, r:12 + Math.random()*14, a:0.34 });
+  for(let i=plume.length-1;i>=0;i--){ const p = plume[i]; p.x += p.vx; p.y += p.vy; p.vy += 0.007; p.r += 0.6; p.a -= 0.0035;
+    if(p.a <= 0 || p.x > W + 90){ plume.splice(i,1); continue; }
+    const q = sx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r); q.addColorStop(0, `rgba(255,255,255,${p.a})`); q.addColorStop(1, 'rgba(255,255,255,0)'); sx.fillStyle = q; sx.fillRect(p.x - p.r, p.y - p.r, p.r*2, p.r*2); }
   // wind-driven snow
-  const rate = reduce ? 1 : 7*gale;
-  for(let i=0;i<rate;i++) snow.push({ x:-20 - Math.random()*W*0.3, y:Math.random()*H, vx:7 + Math.random()*7*gale, vy:0.6 + Math.random()*1.6, r:0.8 + Math.random()*2, ph:Math.random()*6 });
-  sx.fillStyle = 'rgba(255,255,255,.9)';
+  const rate = reduce ? 1 : 5*gale;
+  for(let i=0;i<rate;i++) snow.push({ x:-20 - Math.random()*W*0.3, y:Math.random()*H, vx:7 + Math.random()*7*gale, vy:0.6 + Math.random()*1.6, r:0.6 + Math.random()*1.6, ph:Math.random()*6 });
+  sx.strokeStyle = 'rgba(255,255,255,.85)'; sx.lineCap = 'round';
   for(let i=snow.length-1;i>=0;i--){ const f = snow[i]; f.x += f.vx; f.y += f.vy + Math.sin(t/200 + f.ph)*0.8;
     if(f.x > W + 20 || f.y > H + 20){ snow.splice(i,1); continue; }
-    sx.globalAlpha = 0.5 + f.r*0.2; sx.beginPath(); sx.arc(f.x, f.y, f.r, 0, 7); sx.fill(); }
+    sx.globalAlpha = 0.35 + f.r*0.25; sx.lineWidth = f.r*1.6; sx.beginPath(); sx.moveTo(f.x - f.vx*.7, f.y - f.vy*.7); sx.lineTo(f.x, f.y); sx.stroke(); }
   sx.globalAlpha = 1;
-  sx.fillStyle = dusk ? 'rgba(244,214,228,.88)' : 'rgba(240,246,253,.9)';
-  for(const c of mist){ if(!reduce){ c.x += c.v*gale; if(c.x - c.r > W) c.x = -c.r; } sx.beginPath(); sx.arc(c.x, c.y, c.r, 0, 7); sx.fill(); }
   if(storm > 0) storm--;
 }
 function drawMountains(t, dusk){ const mc = mountainCanvas(dusk); if(!mc) return; mtnIn = reduce ? 1 : Math.min(1, mtnIn + .025); sx.globalAlpha = mtnIn; sx.drawImage(mc, 0, 0, W, pondY); sx.globalAlpha = 1; }
@@ -902,7 +867,7 @@ function setWeather(mode){
   raining = mode === 'rain'; everest = mode === 'everest';
   $('#rainBtn').setAttribute('aria-pressed', mode === 'rain'); $('#clearBtn').setAttribute('aria-pressed', mode === 'clear'); $('#everestBtn').setAttribute('aria-pressed', everest);
   document.body.classList.toggle('everest', everest);
-  if(everest && !was){ snow.length = 0; plume.length = 0; toast('Sagarmatha, 8,849 m', 'The top of the world. About −30 °C, winds over 100 km/h, and the prayer flags carry every wish downwind.'); }
+  if(everest && !was){ evr = null; snow.length = 0; plume.length = 0; toast('Sagarmatha, 8,849 m', 'The top of the world. About −30 °C, winds over 100 km/h, and the prayer flags carry every wish downwind.'); }
 }
 function setRain(on){ setWeather(on ? 'rain' : 'clear'); }
 for(const [id, mode] of [['#rainBtn','rain'],['#clearBtn','clear'],['#everestBtn','everest']]) $(id).onclick = () => {
@@ -921,7 +886,7 @@ $('#sun').onclick=()=>{
   sunClicks++;
   const lines=["Warm, isn't it?","Still shining.","Getting a little sleepy…","Okay, okay."];
   if(sunClicks<5){ toast("☀", lines[sunClicks-1]); return; }
-  sunClicks=0; document.body.classList.toggle('dusk');
+  sunClicks=0; document.body.classList.toggle('dusk'); evr = null;
   if(document.body.classList.contains('dusk')){ toast("Saanjh","Evening falls on the pond. The diyos are lit and the fireflies are out."); egg('dusk'); $('#sun').setAttribute('aria-label','The moon'); }
   else { $('#sun').setAttribute('aria-label','The sun'); toast("Bihana","Good morning again."); }
 };

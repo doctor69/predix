@@ -34,11 +34,26 @@ const TAU = Math.PI * 2;
 /* ---------- painting helpers ---------- */
 function fillAll(style){ c.fillStyle = style; c.fillRect(VX0 - 2, VY0 - 2, VX1 - VX0 + 4, VY1 - VY0 + 4); }
 function vgrad(stops, y0 = VY0, y1 = VY1){ const g = c.createLinearGradient(0, y0, 0, y1); stops.forEach(([o, col]) => g.addColorStop(o, col)); return g; }
-function glow(x, y, r, col, a = 1){ if(r <= 0 || a <= 0) return; const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, col); g.addColorStop(1, 'rgba(0,0,0,0)'); c.save(); c.globalAlpha *= a; c.fillStyle = g; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); c.restore(); }
+const clear = col => col[0] === '#' ? col.slice(0, 7) + '00' : col.replace(/,[^,]*\)$/, ',0)'); // light must fade to itself, not to black
+function glow(x, y, r, col, a = 1){ if(r <= 0 || a <= 0) return; const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, col); g.addColorStop(1, clear(col)); c.save(); c.globalAlpha *= a; c.fillStyle = g; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); c.restore(); }
 function stars(t, n, seed, a = 1){ const r = rng(seed), g0 = c.globalAlpha; c.save(); for(let i=0;i<n;i++){ const x = lerp(VX0, VX1, r()), y = lerp(VY0, VY1, r()), s = r()*1.6 + .3, tw = .5 + .5*Math.sin(t*(1 + r()*2) + i); c.globalAlpha = g0 * a * (.3 + .7*tw) * (.4 + r()*.6); c.fillStyle = '#FFF4DE'; c.fillRect(x, y, s, s); } c.restore(); }
 function mix(a, b, k){ const p = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), A = p(a), B = p(b); return `rgb(${A.map((v, i) => Math.round(lerp(v, B[i], k))).join(',')})`; }
 function rays(x, y, n, len, col, a, spin = 0){ const g0 = c.globalAlpha; c.save(); c.globalCompositeOperation = 'lighter'; c.fillStyle = col; for(let i=0;i<n;i++){ const ang = i/n*TAU + spin, w = .025 + (i%3)*.018; c.globalAlpha = g0*a*(.4 + .6*((i*7)%5)/4); c.beginPath(); c.moveTo(x, y); c.lineTo(x + Math.cos(ang - w)*len, y + Math.sin(ang - w)*len); c.lineTo(x + Math.cos(ang + w)*len, y + Math.sin(ang + w)*len); c.closePath(); c.fill(); } c.restore(); }
-function vignette(){ c.save(); c.setTransform(1, 0, 0, 1, 0, 0); const w = cv.width, h = cv.height, g = c.createRadialGradient(w/2, h*.46, Math.min(w, h)*.32, w/2, h/2, Math.hypot(w, h)*.62); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(10,5,14,.55)'); c.fillStyle = g; c.fillRect(0, 0, w, h); c.restore(); }
+function vignette(){ c.save(); c.setTransform(1, 0, 0, 1, 0, 0); const w = cv.width, h = cv.height, g = c.createRadialGradient(w/2, h*.46, Math.min(w, h)*.32, w/2, h/2, Math.hypot(w, h)*.62); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(60,28,44,.16)'); c.fillStyle = g; c.fillRect(0, 0, w, h); c.restore(); }
+/* rendered backdrops: eroded 3D terrain, drawn once offline (see /img) */
+const PIC = {}; function pic(n){ if(!PIC[n]){ PIC[n] = new Image(); PIC[n].src = '../../img/' + n + '.webp'; } return PIC[n]; }
+function range(name, base, tall, o = {}){ // standing on y = base; tall = height of the picture; the great peak stays near fx
+  const im = pic(name); if(!im.complete || !im.naturalWidth) return; const ar = im.naturalWidth/im.naturalHeight, span = VX1 - VX0 + 40, w = Math.max(span, tall*ar), h = w/ar, pk = name === 'kailash' ? .487 : .68;
+  const x = Math.min(VX0 - 20, Math.max(VX1 + 20 - w, (o.fx ?? 1000) - w*pk)); const g0 = c.globalAlpha; c.globalAlpha = g0*(o.a ?? 1); c.drawImage(im, x, base - h, w, h); c.globalAlpha = g0; }
+const PUFF = []; function puffArt(v){ if(PUFF[v]) return PUFF[v]; const q = document.createElement('canvas'); q.width = 520; q.height = 240; const g = q.getContext('2d'), R = rng(97 + v*31);
+  const blob = (x, y, r, col, a) => { const k = g.createRadialGradient(x, y, 0, x, y, r); k.addColorStop(0, `rgba(${col},${a})`); k.addColorStop(.55, `rgba(${col},${a*.55})`); k.addColorStop(1, `rgba(${col},0)`); g.fillStyle = k; g.fillRect(x - r, y - r, r*2, r*2); };
+  const P = Array.from({ length: 46 }, () => { const u = R()*2 - 1, up = R(); return [260 + u*185, 158 - up*(1 - u*u)*88, 22 + (1 - Math.abs(u))*30*R() + 10]; });
+  P.forEach(([x, y, r]) => blob(x, y + 13, r*1.25, '190,196,224', .34)); P.forEach(([x, y, r]) => blob(x + 5, y - 7, r, '255,255,255', .6));
+  g.globalCompositeOperation = 'destination-out'; const f = g.createLinearGradient(0, 150, 0, 208); f.addColorStop(0, 'rgba(0,0,0,0)'); f.addColorStop(1, '#000'); g.fillStyle = f; g.fillRect(0, 150, 520, 90); return (PUFF[v] = q); }
+function puff(x, y, w, v = 0, a = .9){ const g0 = c.globalAlpha; c.globalAlpha = g0*a; c.drawImage(puffArt(v % 4), x - w/2, y - w*.26, w, w*.46); c.globalAlpha = g0; }
+function sky(t, n, y0, y1, a = .85){ const R = rng(n + 5); for(let i=0;i<n;i++){ const w = 220 + R()*320, x = VX0 - 300 + ((R()*(VX1 - VX0 + 600) + t*(5 + R()*7)) % (VX1 - VX0 + 600)); puff(x, lerp(y0, y1, R()), w, i, a); } }
+function contact(x, y, w, a = .26){ c.save(); c.translate(x, y); c.scale(1, .16); const g = c.createRadialGradient(0, 0, 0, 0, 0, w); g.addColorStop(0, `rgba(40,24,30,${a})`); g.addColorStop(1, 'rgba(40,24,30,0)'); c.fillStyle = g; c.beginPath(); c.arc(0, 0, w, 0, TAU); c.fill(); c.restore(); } // where feet meet ground
+function turf(y0, y1, n, seed, dark, light, scroll = 0){ const R = rng(seed), L = VX1 - VX0 + 80; c.lineCap = 'round'; for(let i=0;i<n;i++){ const q = Math.pow(R(), .8), y = lerp(y0, y1, q), x = VX0 - 40 + (((R()*L - scroll) % L) + L) % L, s = .5 + q*1.1; c.strokeStyle = R() < .5 ? dark : light; c.lineWidth = 1.6*s; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x - 2*s, y - 8*s, x - 6*s, y - 13*s); c.moveTo(x, y); c.quadraticCurveTo(x + 1*s, y - 9*s, x + 1*s, y - 16*s); c.moveTo(x, y); c.quadraticCurveTo(x + 3*s, y - 7*s, x + 8*s, y - 11*s); c.stroke(); } }
 /* a branching tree, built once: dir = growth angle; leaves on the outer twigs */
 function makeTree(seed, x, y, dir, len, w, depth, spread, leafEvery){
   const r = rng(seed), segs = [], leaves = [];
@@ -138,7 +153,7 @@ function carried(kind, m, t){
 /* ---------- people ---------- */
 /* the Bahun: daura suruwal, Dhaka topi, tika, shikha; facing right. mood: 'proud' | 'unsure' | 'worried' | 'shock'
    o: ph, carry (kind, m) or null, jump, inspect (0..1 lifts the animal to his nose), bath */
-function bahun(x, y, s, o = {}){
+function bahun(x, y, s, o = {}){ if(y < 860) contact(x, y + 2, 34*s);
   const t = o.t || 0, ph = o.ph || 0, mood = o.mood || 'proud', jump = o.jump || 0, inspect = o.inspect || 0;
   const skin = '#C89068', cloth = '#F2ECDC', shade = '#D8D0BC';
   c.save(); c.translate(x, y - jump*90); c.scale(s*(o.flip ? -1 : 1), s); c.lineCap = 'round'; c.lineJoin = 'round';
@@ -186,7 +201,7 @@ const THUGS = [
   { skin: '#9A6440', shirt: '#2E4A6A', pants: '#2A2A30', hat: '#6A4A2A', tall: 1, belly: 0, stache: true, beard: true },
   { skin: '#B88860', shirt: '#E8E0C8', pants: '#8A7A5A', hat: '#3A6A8A', tall: .96, belly: .6, stache: true }, // the goat seller, an honest man
 ];
-function thug(x, y, s, who, o = {}){
+function thug(x, y, s, who, o = {}){ contact(x, y + 2, 34*s);
   const T = THUGS[who], t = o.t || 0, pose = o.pose || 'walk', ph = o.ph || 0, laugh = pose === 'laugh' ? Math.abs(Math.sin(t*14))*4 : 0;
   c.save(); c.translate(x, y); c.scale(-s*(o.flip ? -1 : 1), s*T.tall); c.lineCap = 'round'; c.lineJoin = 'round';
   const leg = (p, back) => { const lift = pose === 'walk' ? Math.max(0, Math.cos(p))*8 : 0, a = pose === 'walk' ? Math.sin(p) : 0;
@@ -223,17 +238,15 @@ function thug(x, y, s, who, o = {}){
 /* ---------- the hills ---------- */
 function hills(t, o = {}){
   const eve = o.eve || 0;
-  fillAll(vgrad([[0, mix('#5E8FC8', '#3A2A50', eve)], [.6, mix('#CFE2F0', '#E8A07A', eve)], [1, '#8AA86A']]));
+  fillAll(vgrad([[0, mix('#74ACE2', '#7276B8', eve)], [.6, mix('#E4F0F8', '#FBC4A0', eve)], [1, '#8AA86A']]));
   glow(1250, 200, 120, 'rgba(255,240,210,.5)', 1 - eve);
-  // the Himalaya, far off
-  c.fillStyle = mix('#C9D4E6', '#C8A8B8', eve); c.beginPath(); c.moveTo(VX0, 420); const r = rng(8); let x = VX0; while(x < VX1 + 100){ const w = 80 + r()*120, h = 140 + r()*150; c.lineTo(x + w/2, 420 - h); c.lineTo(x + w, 420 - h*.3); x += w; } c.lineTo(VX1 + 100, 440); c.lineTo(VX0, 440); c.fill();
-  c.fillStyle = '#F6FAFF'; const r2 = rng(8); x = VX0; while(x < VX1 + 100){ const w = 80 + r2()*120, h = 140 + r2()*150; c.beginPath(); c.moveTo(x + w/2, 420 - h); c.lineTo(x + w/2 - w*.14, 420 - h*.72); c.lineTo(x + w/2 + w*.16, 420 - h*.7); c.fill(); x += w; }
+  sky(t, 6, 50, 230, .85); range(eve > .5 ? 'himalaya-dusk' : 'himalaya-day', 690, 500, { fx: 900 });
   // terraced hills
-  [[520, '#7A9A5A', 3], [600, '#6A8A4A', 7], [680, '#5A7A3E', 11]].forEach(([base, col, seed]) => { c.fillStyle = mix(col, '#4A4A3A', eve*.5); c.beginPath(); c.moveTo(VX0, VY1); for(let x2 = VX0; x2 <= VX1; x2 += 30) c.lineTo(x2, base - Math.sin(x2*.003 + seed)*60 - Math.sin(x2*.011 + seed)*12); c.lineTo(VX1, VY1); c.fill();
+  [[590, '#9CB870', 3], [640, '#86A85A', 7], [700, '#729848', 11]].forEach(([base, col, seed]) => { c.fillStyle = vgrad([[0, mix(col, '#A08868', eve*.45)], [1, mix(col === '#729848' ? '#4E7436' : '#6A8E48', '#6A6048', eve*.5)]], base - 90, base + 120); c.beginPath(); c.moveTo(VX0, VY1); for(let x2 = VX0; x2 <= VX1; x2 += 30) c.lineTo(x2, base - Math.sin(x2*.003 + seed)*60 - Math.sin(x2*.011 + seed)*12); c.lineTo(VX1, VY1); c.fill();
     c.strokeStyle = 'rgba(40,60,20,.25)'; c.lineWidth = 2; for(let j=1;j<5;j++){ c.beginPath(); for(let x2 = VX0; x2 <= VX1; x2 += 30) c.lineTo(x2, base - Math.sin(x2*.003 + seed)*60*(1 - j*.16) - Math.sin(x2*.011 + seed)*12 + j*16); c.stroke(); } });
-  c.fillStyle = mix('#B89A6A', '#6A5A4A', eve); c.fillRect(VX0, 742, VX1 - VX0, 40); // the trail
+  c.fillStyle = mix('#D8B882', '#A88C6E', eve); c.fillRect(VX0, 742, VX1 - VX0, 40); // the trail
   c.fillStyle = 'rgba(80,60,40,.3)'; const r3 = rng(30); for(let i=0;i<40;i++){ c.beginPath(); c.ellipse(lerp(VX0, VX1, r3()), 746 + r3()*32, 4 + r3()*6, 2 + r3()*2, 0, 0, TAU); c.fill(); }
-  c.fillStyle = mix('#4A6A3A', '#2A3A2A', eve); c.fillRect(VX0, 782, VX1 - VX0, VY1 - 782);
+  turf(722, 744, 90, 51, 'rgba(60,94,36,.55)', 'rgba(206,224,126,.6)'); c.fillStyle = vgrad([[0, mix('#7CA04C', '#6A7050', eve)], [1, mix('#527A34', '#4A5440', eve)]], 782, VY1); c.fillRect(VX0, 782, VX1 - VX0, VY1 - 782); turf(796, VY1, 150, 52, 'rgba(50,84,30,.55)', 'rgba(196,216,116,.55)');
 }
 const CHAUTARI_TREE = [makeTree(701, 1080, 640, -Math.PI/2, 120, 24, 6, .5, 2), makeTree(702, 1240, 640, -Math.PI/2, 110, 22, 6, .55, 2)];
 function chautari(t){ // the stone resting platform under peepal and banyan
@@ -242,10 +255,12 @@ function chautari(t){ // the stone resting platform under peepal and banyan
   c.strokeStyle = 'rgba(0,0,0,.2)'; c.lineWidth = 2; c.beginPath(); for(let i=0;i<8;i++){ c.moveTo(980 + i*45, 644); c.lineTo(980 + i*45, 710); } c.moveTo(980, 676); c.lineTo(1340, 676); c.stroke();
 }
 function bridge(t){ // a suspension bridge over a gorge; deck at y 742
-  fillAll(vgrad([[0, '#6E9ACC'], [.6, '#D8E6F0'], [1, '#6A8A5A']]));
-  c.fillStyle = '#C9D4E6'; c.beginPath(); c.moveTo(VX0, 360); c.lineTo(500, 160); c.lineTo(760, 330); c.lineTo(1000, 120); c.lineTo(1300, 340); c.lineTo(VX1, 240); c.lineTo(VX1, 400); c.lineTo(VX0, 400); c.fill();
-  c.fillStyle = '#4E6A3A'; c.beginPath(); c.moveTo(VX0, 360); c.lineTo(330, 420); c.lineTo(380, VY1); c.lineTo(VX0, VY1); c.fill(); c.beginPath(); c.moveTo(VX1, 360); c.lineTo(1270, 420); c.lineTo(1220, VY1); c.lineTo(VX1, VY1); c.fill();
-  c.fillStyle = '#2E4A3A'; c.fillRect(330, 800, 940, VY1 - 800); c.strokeStyle = 'rgba(230,245,255,.6)'; c.lineWidth = 2; for(let i=0;i<6;i++){ c.beginPath(); for(let x = 380; x <= 1220; x += 20) c.lineTo(x, 820 + i*14 + Math.sin(x*.04 + t*5 + i)*3); c.stroke(); } // the river far below
+  fillAll(vgrad([[0, '#74ACE2'], [.55, '#E8F2F8'], [1, '#A8C89A']]));
+  sky(t, 6, 50, 260, .85); range('himalaya-day', 700, 600, { fx: 760 });
+  c.fillStyle = vgrad([[0, 'rgba(236,244,250,0)'], [1, 'rgba(226,240,246,.9)']], 520, 800); c.fillRect(VX0, 520, VX1 - VX0, 280); // mist in the gorge
+  c.fillStyle = vgrad([[0, '#8CB05A'], [1, '#466A34']], 360, VY1); c.beginPath(); c.moveTo(VX0, 360); c.lineTo(330, 420); c.lineTo(380, VY1); c.lineTo(VX0, VY1); c.fill(); c.beginPath(); c.moveTo(VX1, 360); c.lineTo(1270, 420); c.lineTo(1220, VY1); c.lineTo(VX1, VY1); c.fill();
+  { const R = rng(66); for(const [a, b] of [[VX0, 350], [1250, VX1]]) for(let i=0;i<60;i++){ const x = lerp(a, b, R()), y = 440 + R()*(VY1 - 440); if(x > 330 && x < 1270) continue; c.fillStyle = R() < .5 ? 'rgba(50,84,36,.4)' : 'rgba(176,204,110,.4)'; c.beginPath(); c.ellipse(x, y, 10 + R()*18, 6 + R()*9, 0, 0, TAU); c.fill(); } }
+  c.fillStyle = vgrad([[0, '#7FC0C4'], [1, '#3E8C96']], 800, VY1); c.fillRect(330, 800, 940, VY1 - 800); c.strokeStyle = 'rgba(230,245,255,.6)'; c.lineWidth = 2; for(let i=0;i<6;i++){ c.beginPath(); for(let x = 380; x <= 1220; x += 20) c.lineTo(x, 820 + i*14 + Math.sin(x*.04 + t*5 + i)*3); c.stroke(); } // the river far below
   c.fillStyle = '#5A5A60'; c.fillRect(300, 560, 18, 190); c.fillRect(1282, 560, 18, 190); // towers
   c.strokeStyle = '#3A3A40'; c.lineWidth = 3; [0, 34].forEach(dy => { c.beginPath(); c.moveTo(309, 566 + dy); c.quadraticCurveTo(800, 800 + dy, 1291, 566 + dy); c.stroke(); }); // cables
   c.strokeStyle = 'rgba(58,58,64,.6)'; c.lineWidth = 1; c.beginPath(); for(let x = 330; x < 1280; x += 30){ const q = (x - 309)/982, yc = 566*(1 - q)*(1 - q) + 2*800*q*(1 - q) + 566*q*q, yd = 742 + Math.sin(q*Math.PI)*20; c.moveTo(x, yc); c.lineTo(x, yd); } c.stroke();
@@ -325,14 +340,14 @@ add(4, (k, t) => {
   else { const fly = seg(k, .62, .72); c.save(); c.translate(lerp(820, 900, fly), lerp(560, 726, fly)); c.rotate(fly*2.6); c.scale(1.4, 1.4); beast(fly < 1 ? 'donkey' : 'goat', t); c.restore();
     bahun(bx, 742, 1.8, { t, ph: t*9, mood: 'shock', flip: true, jump: run < 1 ? Math.abs(Math.sin(t*9))*.12 : 0 }); }
   });
-}, { verses: [['4.40', .66, .98, 'low']] });
+}, { verses: [['4.40', .66, .98, 'sky']] });
 /* 5. by the river he bathes and bathes, to wash off the donkey; up on the hill a fire, three thugs and a feast. The smoke drifts down; he sniffs */
 add(4.6, (k, t) => {
   const eve = ease(seg(k, 0, .6)), zc = ease(seg(k, .6, .85));
   camera(lerp(800, 600, zc), lerp(450, 640, zc), lerp(1, 1.9, zc), () => {
   hills(t, { eve });
   // the river
-  c.fillStyle = mix('#5A8AAA', '#3A4A6A', eve); c.fillRect(VX0, 770, VX1 - VX0, VY1 - 770); c.strokeStyle = 'rgba(230,240,255,.5)'; c.lineWidth = 2; for(let i=0;i<5;i++){ c.beginPath(); for(let x = VX0; x <= VX1; x += 20) c.lineTo(x, 790 + i*22 + Math.sin(x*.03 + t*3 + i)*3); c.stroke(); }
+  c.fillStyle = mix('#7CB8C8', '#6A7CAC', eve); c.fillRect(VX0, 770, VX1 - VX0, VY1 - 770); c.strokeStyle = 'rgba(230,240,255,.5)'; c.lineWidth = 2; for(let i=0;i<5;i++){ c.beginPath(); for(let x = VX0; x <= VX1; x += 20) c.lineTo(x, 790 + i*22 + Math.sin(x*.03 + t*3 + i)*3); c.stroke(); }
   // up the hill: the fire, the skewers, the feast
   const fx = 1180, fy = 600;
   glow(fx, fy - 20, 160, 'rgba(255,150,60,.5)', .5 + eve*.5);
@@ -340,7 +355,7 @@ add(4.6, (k, t) => {
   c.strokeStyle = '#4A3A2A'; c.lineWidth = 3; c.beginPath(); c.moveTo(fx - 50, fy - 20); c.lineTo(fx + 50, fy - 20); c.stroke(); for(let i=0;i<5;i++){ c.fillStyle = '#8A3A1A'; c.beginPath(); c.ellipse(fx - 36 + i*18, fy - 20, 6, 4, 0, 0, TAU); c.fill(); } // sekuwa
   thug(fx - 110, fy + 8, 1.2, 0, { t, pose: 'eat', flip: true }); thug(fx + 110, fy + 8, 1.2, 1, { t, pose: 'laugh' }); thug(fx + 10, fy - 10, 1.1, 2, { t, pose: 'eat' });
   c.fillStyle = GOLD; c.beginPath(); c.arc(fx + 60, fy - 2, 4, 0, TAU); c.fill(); // the little bell, by the fire
-  const g0 = c.globalAlpha; for(let i=0;i<10;i++){ const q = ((t*.08 + i/10) % 1), x = lerp(fx, 560, q) + Math.sin(q*8 + i)*30, y = lerp(fy - 40, 640, q) - Math.sin(q*Math.PI)*120; c.globalAlpha = g0*.3*Math.sin(q*Math.PI); c.fillStyle = '#D8D4CC'; c.beginPath(); c.arc(x, y, 14 + q*30, 0, TAU); c.fill(); } c.globalAlpha = g0; // the smoke drifts down to the river
+  const g0 = c.globalAlpha; for(let i=0;i<10;i++){ const q = ((t*.08 + i/10) % 1), x = lerp(fx, 560, q) + Math.sin(q*8 + i)*30, y = lerp(fy - 40, 640, q) - Math.sin(q*Math.PI)*120; c.globalAlpha = g0*.5*Math.sin(q*Math.PI); glow(x, y, 26 + q*56, 'rgba(250,244,240,.95)'); } c.globalAlpha = g0; // the smoke drifts down to the river
   // him, waist-deep, dunking and scrubbing; at last he stops, and sniffs the air
   const dunk = k < .55 ? Math.max(0, Math.sin(t*3)) : 0, sniff = k > .62;
   c.save(); c.beginPath(); c.rect(VX0, VY0, VX1 - VX0, 800 - VY0); c.clip();
@@ -348,8 +363,8 @@ add(4.6, (k, t) => {
   c.restore();
   if(!sniff){ for(let i=0;i<8;i++){ const q = ((t*1.5 + i/8) % 1); c.fillStyle = `rgba(230,240,255,${1 - q})`; c.beginPath(); c.arc(520 + Math.cos(i)*q*60, 780 - Math.sin(q*Math.PI)*50, 3, 0, TAU); c.fill(); } } // splashes
   });
-  fillAll(`rgba(0,0,0,${seg(k, .93, 1)*.9})`);
-}, { verses: [['18.32', .6, .92, 'low']] });
+  fillAll(`rgba(248,238,221,${seg(k, .93, 1)*.9})`);
+}, { verses: [['18.32', .6, .92, 'sky']] });
 
 /* ---------- timeline ---------- */
 let total = 0; for(const sc of SCENES){ sc.a = total; total += sc.w; sc.b = total; }
@@ -378,7 +393,7 @@ function frame(now){
   shown = reduce || Math.abs(target - shown) > 6 ? target : shown + (target - shown)*.12;
   let i = SCENES.findIndex(sc => shown >= sc.a && shown < sc.b); if(i < 0) i = SCENES.length - 1;
   const sc = SCENES[i], k = clamp((shown - sc.a)/sc.w);
-  c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = '#0E0B14'; c.fillRect(0, 0, cv.width, cv.height);
+  c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = '#F8EEDD'; c.fillRect(0, 0, cv.width, cv.height);
   base();
   const next = SCENES[i + 1];
   const fin = sc.cont ? 1 : seg(k, 0, .05/sc.w*3), fout = next && next.cont ? 1 : 1 - seg(k, 1 - .05/sc.w*3, 1);
